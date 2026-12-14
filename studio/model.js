@@ -57,7 +57,7 @@ export function createStudio(canvas){
 
   const base=group(p,x,y,z,'optics');base.scale.setScalar(r);
   const face=movable(group(base,0,0,0,'LED carrier'),0,0,travel(main?1.05:.26),.18)
-  const isK10=main&&model==='K10Q', lightPlate=isK10||main&&['A8','A13','A22QQ'].includes(model);
+  const isK10=main&&model==='K10Q', lightPlate=isK10||main&&['A8','A13'].includes(model);
   const carrier=part(face,geometry('ringCarrier',()=>new T.RingGeometry(.43,.99,72)),lightPlate?white:dark,0,0,.046)
   const cover=movable(group(base,0,0,.01,'lens seal'),0,0,travel(main?1.47:.46),.115)
   ring(cover,.474,.033,dark,0,0,.027);ring(cover,.415,.031,black,0,0,.021);
@@ -178,7 +178,7 @@ export function createStudio(canvas){
        disk(base,.962,.042,gasket,0,-.15,0,true);disk(base,.941,.041,white,0,-.184,0,true);
      }
      if(!k6){
-       for(let sign of [-1,1])antenna(sign,a8?.59:1.01,.25,a8?-1.82:-.34,a8?2.16:id==='D31'?1.94:id==='D8Q'?1.81:solar?1.42:id==='A9Q'?2.06:id==='K3'?2.09:1.83)
+       for(let sign of [-1,1])antenna(sign,a8?.59:1.01,.25,a8?-1.82:id==='D8Q'?-.7:-.34,a8?2.16:id==='D31'?1.94:id==='D8Q'?1.81:solar?1.42:id==='A9Q'?2.06:id==='K3'?2.09:1.83)
      }
      if(dual){
        if(triple){
@@ -195,7 +195,7 @@ export function createStudio(canvas){
          for(let x of [-.59,.59]){disk(base,.194,.08,rim,x,.46,.843);ring(base,.152,.052,white,x,.46,.892);box(base,.39,.09,.06,dark,x,.46,.918)}
          optics(base,0,.47,1,.35,0,false)
        }else if(id==='D8Q'){
-         const pod=movable(group(base,0,1.47,.81,'aux camera pod'),0,.36,.43)
+         const pod=movable(group(base,.115,1.525,.81,'aux camera pod'),0,.36,.43)
          disk(pod,.605,.62,white,0,0,0);ring(pod,.511,.051,white,0,0,.32);ball(pod,.158,.158,.1,ink,0,-.201,.323)
          optics(pod,0,.148,.344,.154,0,false)
        }else{
@@ -217,11 +217,13 @@ if(angled){face.position.z=1.21;moves[moves.length-1][1].z=1.21}
        }
      }
      for(let sign of [-1,1]){
-       const fork=movable(group(base,.813*sign,-.634,.016,'side pivot'),.46*sign,-.18,0,.08)
-       panelFace(fork,1.014,1.471,.483,.258,white,sign*.134,-.147,0).rotation.y=-sign*Math.PI/2
-       box(fork,.264,.943,1.02,white,0,.031,0,.127)
+       const fork=movable(group(base,.849*sign,-.634,-.108,'side pivot'),.46*sign,-.18,0,.08)
+       panelFace(fork,.902,1.583,.444,.208,white,sign*.104,-.107,0).rotation.y=-sign*Math.PI/2
+       box(fork,.202,.723,.915,white,0,.192,0,.096)
        disk(fork,.139,.134,gasket,0,-.424,0).rotation.z=Math.PI/2
      }
+     // The gimbal swivels under the curved seat, with a recessed bridge above the pivot.
+     disk(base,.862,.298,k6||id==='D31'?dark:white,0,-.296,-.034,true)
      const shell=movable(group(head,0,0,0,'gimbal shell'),0,.09,-.19,.23);
      const edgeAngle=k6 ? .62:.79;
      const shellShape=geometry('open'+edgeAngle,()=>new T.SphereGeometry(.852,88,44,0,Math.PI*2,edgeAngle,Math.PI-edgeAngle));
@@ -247,7 +249,7 @@ if(angled){face.position.z=1.21;moves[moves.length-1][1].z=1.21}
        }
        box(head,.891,.383,.184,ink,0,.128,.824,.091)
      }
-     const radius={A22QQ:.163,K10Q:.586,K6Q:.555,D31:.23,D21:.718,K3:.634,A9Q:.691,A8:.661,A13:.651,D20:.694,D8Q:.164}[id]||.613
+     const radius={A22QQ:.194,K10Q:.586,K6Q:.587,D31:.293,D21:.701,K3:.634,A9Q:.691,A8:.661,A13:.651,D20:.694,D8Q:.164}[id]||.613
      if(id==='A13'){box(bracket,.85,.72,1.5,white,0,.056,.67,.22)}
      if(a8){box(bracket,.59,.28,1.32,white,0,.45,.65,.13);for(const x of [-.35,.35])box(head,.057,.38,.016,dark,x,-.48,.7)}
      if(id==='D8Q'){
@@ -283,7 +285,7 @@ if(angled){face.position.z=1.21;moves[moves.length-1][1].z=1.21}
    if(solar){
     const cell=movable(group(base,0,.36,0,'battery module'),.18,0,-1.56,.13)
     for(const x of [-.21,0,.21]){disk(cell,.098,.63,pcb,x,0,0,true);disk(cell,.077,.062,gold,x,.314,0,true)}
-    const panel=movable(group(root,0,2.239,-.38,'solar array'),0,1.16,-.52)
+    const panel=movable(group(root,0,2.322,-.38,'solar array'),0,1.16,-.52)
     const size=id==='D20'?[3.37,1.93]:id==='D21'?[2.92,1.63]:id==='D8Q'?[2.49,2.16]:[1.816,2.867]
     panel.rotation.x=id==='D20'?-.79:id==='D8Q'?-.35:-.85
     const [pw,ph]=size
@@ -297,13 +299,13 @@ if(angled){face.position.z=1.21;moves[moves.length-1][1].z=1.21}
       panel.position.set(1.268,1.082,-1.366);panel.rotation.y=.31
       moves.find(m=>m[0]===panel)[1].copy(panel.position)
       box(root,1.65,.115,.136,white,.853,.91,-1.43)
-    }else disk(root,.095,1.26,white,0,1.51,-.48,true)
+    }else disk(root,.095,1.42,white,0,1.485,-.48,true)
    }
    if(!solar&&!indoor){
      const wire=movable(group(root,0,0,-1,'power lead'),-.71,0,-.34)
-     const path=new T.CatmullRomCurve3([[0,.23,0],[-.21,-.06,-.35],[-.24,-.72,-.43],[-.38,-.89,-.43],[-.52,-.76,-.43],[-.52,-.62,-.43]].map(v=>new T.Vector3(...v)));
+     const path=new T.CatmullRomCurve3([[0,.23,0],[-.21,-.06,-.35],[-.24,-.72,-.43],[-.38,-.89,-.43],[-.46,-.76,-.72],[-.46,-.62,-.72]].map(v=>new T.Vector3(...v)));
      part(wire,geometry('cable',()=>new T.TubeGeometry(path,32,.022,8,false)),white,0,0,0)
-     disk(wire,.055,.19,white,-.52,-.54,-.43,true);disk(wire,.041,.016,black,-.52,-.44,-.43,true)
+     disk(wire,.055,.19,white,-.46,-.54,-.72,true);disk(wire,.041,.016,black,-.46,-.44,-.72,true)
    }
  }
  function solarShift(id){return id.startsWith('D') ? .22:0}
