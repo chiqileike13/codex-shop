@@ -481,3 +481,4 @@ header .locale:focus-within{outline:2px solid var(--accent)}
 }
 @media(max-width:425px){#langCode{display:none}header .brand svg{display:none}}
 @media(max-width:365px){header .locale svg{display:none}header .brand{font-size:15px}#paletteToggle,header .locale{font-size:11px;padding:0 5px}}
+@media(min-width:385px) and (max-width:425px){#langCode{display:inline}} .screen[data-phase="1"] .model-select,.screen[data-phase="1"] .spin-reset{background:var(--midnight)}

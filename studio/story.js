@@ -23,7 +23,7 @@ function mount(scope){
  const cards=all('.model'),steps=all('.motion-steps button'),screen=$('.screen'),track=$('.motion-steps i'),canvas=$('.visual canvas');
  const visual=$('.visual'),scene=$('.aura');let spin=0,drag=null,refine=0;
  let studio,card=cards[0],part=-1,tl,trigger,state={},frame;
- const stops=[0,.255,.53,.755,1],keys=['overview','close','inside','assembly','scene'];
+ const stops=[0,.255,.53,.835,1],keys=['overview','close','inside','assembly','scene'];
  const tr=k=>window.anbText?.(k)||k;
  function describe(){
   const d=card.dataset,i=Math.max(0,part);screen.classList.toggle("long-title",!!d.title);$('.opt-product').textContent=d.title||d.id;canvas.setAttribute('aria-label',d.id+' · 3D');
@@ -132,5 +132,6 @@ function mount(scope){
 mount(document);
 document.addEventListener('shopify:section:load',e=>mount(e.target));
 document.addEventListener('shopify:section:unload',e=>e.target.querySelector('.motion')?.cleanup?.());
+
 
 
