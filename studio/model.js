@@ -10,7 +10,7 @@ export function createStudio(canvas){
  function finish(name,color,metalness,roughness){
    const m=new T.MeshStandardMaterial({color,metalness,roughness});m.name=name;return m
  }
- const white=finish('porcelain',0xe5e8ef,0,.36),rim=finish('alloy',0xabb1bd,1,.26)
+ const white=finish('ABS',0xf3f3f1,0,.54),rim=finish('alloy',0xabb1bd,1,.26)
  const dark=finish('graphite',0x22242a,0,.27),black=finish('rubber',0x101117,0,.52)
  const pcb=finish('board',0x123c39,0,.42),gold=finish('brass',0xb3995f,1,.26)
  const blue=finish('sensor',0x264996,0,.2),glassMat=finish('optical',0x10214a,0,.075)
@@ -25,7 +25,7 @@ export function createStudio(canvas){
  function box(p,w,h,d,m,x,y,z,r=.04){
   return part(p,geometry([w,h,d,r].join(),()=>new RoundedBoxGeometry(w,h,d,w>.5?3:1,r)),m,x,y,z)
  }
- function ball(p,w,h,d,m,x,y,z){const b=part(p,geometry('ball',()=>new T.SphereGeometry(1,52,34)),m,x,y,z);b.scale.set(w,h,d);return b}
+ function ball(p,w,h,d,m,x,y,z){const b=part(p,geometry('ball',()=>new T.SphereGeometry(1,72,46)),m,x,y,z);b.scale.set(w,h,d);return b}
  function disk(p,r,h,m,x,y,z,vertical=false){
    const obj=part(p,geometry('d'+r+':'+h,()=>{
      if(r<.16)return new T.CylinderGeometry(r,r,h,20)
@@ -48,9 +48,17 @@ export function createStudio(canvas){
   const carrier=part(face,geometry('ringCarrier',()=>new T.RingGeometry(.43,.99,72)),lightPlate?white:dark,0,0,.046)
   const cover=movable(group(base,0,0,.01,'lens seal'),0,0,main?2.19:.88,.12)
   ring(cover,.474,.033,rim,0,0,.027);ring(cover,.415,.031,black,0,0,.021);
-  ring(face,.969,.033,lightPlate?white:dark,0,0,0);ring(face,.961,.024,rim,0,0,.056)
+  ring(face,.969,.033,lightPlate?white:dark,0,0,0);ring(face,.961,.016,lightPlate?white:dark,0,0,.056)
   if(main&&(model==='A8'||model==='A13'))for(let side of [-1,1])ball(face,.183,.61,.073,ink,.674*side,0,.061)
-  if(isK10){for(const side of [-1,1])box(face,.38,.91,.09,dark,.71*side,0,.056,.045);box(face,.75,.33,.09,dark,0,-.706,.056,.045)}
+  if(isK10){
+    // Rounded inserts follow the three lamp centres on each side.
+    for(const side of [-1,1]){
+      box(face,.347,.594,.062,ink,.71*side,0,.075,.03)
+      for(const end of [-1,1])disk(face,.174,.062,ink,.71*side,end*.296,.075)
+    }
+    box(face,.308,.346,.062,ink,0,-.706,.075,.03)
+    for(const side of [-1,1])disk(face,.173,.062,ink,.154*side,-.706,.075)
+  }
   for(let i=0;i<n;i++){
    let a=(i/n+.5/n)*Math.PI*2,u=Math.cos(a)*.733,v=Math.sin(a)*.733;
    if(main&&model==='K6Q'){const angle=-Math.PI/2+(i-1.5)*.37;u=.748*Math.cos(angle);v=.748*Math.sin(angle)}
@@ -64,7 +72,7 @@ export function createStudio(canvas){
    }
    if(main&&model==='D31'){u=(i-1.5)*.342;v=.828}
    if(main&&model==='D21'){u=(i<2?-.62:.62);v=i%2?-.25:.25}
-   lamp(face,u,v,.116,.145)
+   lamp(face,u,v,.116,isK10?.133:.145,isK10&&i<6&&i%3!==1)
   }
   const barrel=movable(group(base,0,0,.12,'lens barrel'),0,0,main?2.92:1.1,.02)
   disk(barrel,.483,.18,black,0,0,0);ring(barrel,.432,.025,rim,0,0,.093);
@@ -80,11 +88,11 @@ export function createStudio(canvas){
    box(p,r*1.01,r*.2,.008,ink,x,y,z+.017,.001).rotation.z=.61
    box(p,r*.2,r*1.01,.008,ink,x,y,z+.017,.001).rotation.z=.61
  }
- function lamp(p,x,y,z,r){
+ function lamp(p,x,y,z,r,clear=false){
    const h=group(p,x,y,z,'reflector');h.scale.setScalar(r)
    disk(h,1,.32,ink,0,0,0);ring(h,.82,.095,glint,0,0,.152)
    disk(h,.72,.21,rim,0,0,.136);ring(h,.56,.076,glint,0,0,.24)
-   disk(h,.42,.072,black,0,0,.236);box(h,.465,.465,.1,led,0,0,.279,.035)
+   disk(h,.42,.072,black,0,0,.236);box(h,.465,.465,.1,clear?white:led,0,0,.279,.035)
  }
  function antenna(sign,x,y,z,h){
    const g=movable(group(root,sign*x,y,z,'antenna'),sign*.64,.27,-.27,.13)
@@ -164,10 +172,10 @@ export function createStudio(canvas){
      }
      const shell=movable(group(head,0,0,0,'gimbal shell'),0,.09,-.19,.23);
      const edgeAngle=k6 ? .62:.79;
-     const shellShape=geometry('open'+edgeAngle,()=>new T.SphereGeometry(.852,64,32,0,Math.PI*2,edgeAngle,Math.PI-edgeAngle));
+     const shellShape=geometry('open'+edgeAngle,()=>new T.SphereGeometry(.852,88,44,0,Math.PI*2,edgeAngle,Math.PI-edgeAngle));
      part(shell,shellShape,k6||id==='D31'?dark:white,0,0,0).rotation.x=Math.PI/2;
      const edge=.852*Math.sin(edgeAngle),edgeZ=.852*Math.cos(edgeAngle);
-     ring(shell,edge,.026,rim,0,0,edgeZ)
+     ring(shell,edge,.013,gasket,0,0,edgeZ)
      disk(shell,edge*.985,.04,black,0,0,edgeZ-.043);
      ring(shell,edge*.78,.052,dark,0,0,edgeZ-.013)
      const seal=movable(group(head,0,0,edgeZ+.06,'retainer'),0,0,.32,.19)
@@ -227,9 +235,9 @@ export function createStudio(canvas){
    }
    if(!solar&&!indoor){
      const wire=movable(group(root,0,0,-1,'power lead'),-.71,0,-.34)
-     const path=new T.CatmullRomCurve3([[0,.23,0],[-.51,-.21,-.1],[-.7,-1.28,0],[-.89,-1.62,.1],[-1.1,-1.44,.25]].map(v=>new T.Vector3(...v)));
+     const path=new T.CatmullRomCurve3([[0,.23,0],[-.21,-.06,-.35],[-.24,-.72,-.43],[-.38,-.89,-.43],[-.52,-.76,-.43],[-.52,-.62,-.43]].map(v=>new T.Vector3(...v)));
      part(wire,geometry('cable',()=>new T.TubeGeometry(path,32,.022,8,false)),white,0,0,0)
-     disk(wire,.055,.19,white,-1.1,-1.4,.25,true)
+     disk(wire,.055,.19,white,-.52,-.54,-.43,true);disk(wire,.041,.016,black,-.52,-.44,-.43,true)
    }
  }
  function solarShift(id){return id.startsWith('D') ? .22:0}

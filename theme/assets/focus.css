@@ -482,3 +482,9 @@ header .locale:focus-within{outline:2px solid var(--accent)}
 @media(max-width:425px){#langCode{display:none}header .brand svg{display:none}}
 @media(max-width:365px){header .locale svg{display:none}header .brand{font-size:15px}#paletteToggle,header .locale{font-size:11px;padding:0 5px}}
 @media(min-width:385px) and (max-width:425px){#langCode{display:inline}} .screen[data-phase="1"] .model-select,.screen[data-phase="1"] .spin-reset{background:var(--midnight)}
+
+/* Dusk scene – reserve a darker field behind the copy and the controls. */
+.aura{background-image:linear-gradient(90deg,var(--midnight) 0%,color-mix(in srgb,var(--midnight) 82%,transparent) 27%,transparent 72%),linear-gradient(180deg,#02091466,transparent 31%,#02091433 58%,var(--midnight) 96%),url(home-dusk.webp)}
+.screen[data-phase="4"] :is(.spin-reset,.model-select){background:color-mix(in srgb,var(--midnight) 86%,transparent)}
+.screen[data-phase="4"] .visual canvas{filter:drop-shadow(8px 20px 18px #0005)}
+@media(max-width:760px){.aura{background-image:linear-gradient(0deg,var(--midnight) 37%,transparent 77%),linear-gradient(0deg,#0002,#0005),url(home-dusk.webp)}}
