@@ -120,7 +120,7 @@ if(n===19||n===20){
  else {lower.firstElementChild.style.minHeight='260px';record('模拟环境已就绪，点击模拟失败查看重试流程')}
 }
 if(n===17){params.parentElement.classList.add('parameterView')}
-if(n===18){params.appendChild($('#request'));params.lastElementChild.style.overflowWrap='anywhere'}
+if(n===18){lower.firstElementChild.style.overflowWrap='anywhere';app.prepend(lower)}
 pick(n===17?1:n===18?2:n===20?3:0);lines();showLog();film()
 }
 function lines(){$('.board svg').innerHTML=links.map((enabled,i)=>{let [x,y]=pos[i],[a,b]=pos[i+1];x+=182;y+=92;b+=92;return enabled?'<path d="M'+x+' '+y+' C'+(x+79)+' '+y+' '+(a-79)+' '+b+' '+a+' '+b+'" fill="none" stroke="'+(statusList[i]==='完成'?'#67edbb':'#61acfc')+'" stroke-width="2.5"/>':''}).join('')}
@@ -149,4 +149,5 @@ function play(){film();let el=$('.film');el.classList.remove('play');void el.off
 function resetBoard(){clearTimeout(timer);running=false;pending=-1;links.fill(true);statusList.fill('就绪');pos=[[28,38],[274,38],[274,226],[519,226]];render()}
 window.onhashchange=go;go()
 </script></body></html>
+
 
