@@ -21,7 +21,7 @@ function mount(scope){
  area.dataset.on='1';
  const $=q=>scope.querySelector(q),all=q=>[...scope.querySelectorAll(q)];
  const cards=all('.model'),steps=all('.motion-steps button'),screen=$('.screen'),track=$('.motion-steps i'),canvas=$('.visual canvas');
- const visual=$('.visual'),scene=$('.aura');let spin=0,drag=null;
+ const visual=$('.visual'),scene=$('.aura');let spin=0,drag=null,refine=0;
  let studio,card=cards[0],part=-1,tl,trigger,state={},frame;
  const stops=[0,.255,.53,.755,1],keys=['overview','close','inside','assembly','scene'];
  const tr=k=>window.anbText?.(k)||k;
@@ -43,7 +43,12 @@ function mount(scope){
   const scrub=$('.scrub-model');if(scrub!==document.activeElement)scrub.value=Math.round(t*1000);const next=t<.145?0:t<.365?1:t<.665?2:t<.873?3:4;
   if(part!==next){part=next;describe()}
   track.style.transform='scaleX('+t+')';
-  if(studio)studio.draw({...state,turn:state.turn+spin},card.dataset.id);
+  if(studio){
+    const pose={...state,turn:state.turn+spin},id=card.dataset.id;
+    clearTimeout(refine);
+    studio.draw(pose,id);
+    refine=setTimeout(()=>{if(area.isConnected&&area.getBoundingClientRect().bottom>0)studio.draw(pose,id,true)},160)
+  }
  }
  function schedule(){if(!frame)frame=requestAnimationFrame(render)}
  function timeline(){
@@ -52,7 +57,7 @@ function mount(scope){
   state={turn:-.46,tilt:.16,yaw:.09,lift:0,scale:1,explode:0,p:0};
   tl=gsap.timeline({paused:true,onUpdate:render,defaults:{ease:'power2.inOut'}})
    .to(state,{turn:.02,lift:.18,scale:1.065,duration:.095},0)
-   .to(state,{turn:.32,tilt:.015,yaw:-.3,lift:card.dataset.id==='K5'?-.28:.65,scale:1.6,duration:.16},.095)
+   .to(state,{turn:.29,tilt:.08,yaw:-.25,lift:card.dataset.id==='K5'?-.25:card.dataset.id.startsWith('D')?1.05:.75,scale:1.48,duration:.16},.095)
    .to(state,{turn:-.98,tilt:.24,scale:.735,yaw:0,lift:0,duration:.18},.255)
    .to(state,{explode:1,duration:.165},.365)
    .to(state,{turn:-1.23,tilt:.33,duration:.1},.53)
@@ -72,11 +77,11 @@ function mount(scope){
    if(trigger){const y=trigger.start+stops[index]*(trigger.end-trigger.start);if(lenis)lenis.scrollTo(y,{duration:.85});else scrollTo({top:y,behavior:'smooth'})}
    else {tl.progress(stops[index]);render()}
  }
- function activate(c){
+ function activate(c,dismantle=true){
   card=c;$('.model-select').value=c.dataset.id;part=-1;spin=0;
   if(trigger){if(lenis)lenis.scrollTo(trigger.start,{immediate:true});else scrollTo({top:trigger.start,behavior:'instant'})}
   else area.scrollIntoView({behavior:'instant'});
-  timeline();ScrollTrigger.refresh();lenis?.resize();requestAnimationFrame(()=>go(2));
+  timeline();ScrollTrigger.refresh();lenis?.resize();if(dismantle)requestAnimationFrame(()=>go(2));
  }
  studio=createStudio(canvas);
  visual.classList.add('live-model');
@@ -107,7 +112,7 @@ function mount(scope){
  })
  const picker=$('.model-select');
  cards.forEach(c=>picker.add(new Option(c.dataset.id,c.dataset.id)))
- picker.onchange=()=>activate(cards[picker.selectedIndex]);
+ picker.onchange=()=>activate(cards[picker.selectedIndex],false);
  const range=$('.house input'),places=all('.places button'),pins=all('.pin'),matches=all('.match');
  if(range)range.oninput=()=>$('.house').style.setProperty('--divide',range.value+'%');
  function pick(j){matches.forEach((m,i)=>{m.hidden=i!==j;places[i].setAttribute('aria-pressed',String(i===j));pins[i].setAttribute('aria-pressed',String(i===j))})}
@@ -122,7 +127,7 @@ function mount(scope){
    const script=document.createElement('script');script.src=video.dataset.clip;document.head.appendChild(script);
  },{rootMargin:'400px'});lazy.observe(video);
  const watch=new IntersectionObserver(([entry])=>{if(!entry.isIntersecting)video.pause()});watch.observe(video);
- area.cleanup=()=>{watch.disconnect();lazy.disconnect();removeEventListener('resize',schedule);removeEventListener('anbiux-language',language);reduced.removeEventListener('change',reset);trigger?.kill();tl.kill();studio?.dispose();cancelAnimationFrame(frame)};
+ area.cleanup=()=>{clearTimeout(refine);watch.disconnect();lazy.disconnect();removeEventListener('resize',schedule);removeEventListener('anbiux-language',language);reduced.removeEventListener('change',reset);trigger?.kill();tl.kill();studio?.dispose();cancelAnimationFrame(frame)};
 }
 mount(document);
 document.addEventListener('shopify:section:load',e=>mount(e.target));

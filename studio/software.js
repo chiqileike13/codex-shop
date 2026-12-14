@@ -62,6 +62,9 @@ export function software(canvas){
  const ctx=canvas.getContext('2d',{alpha:true})
  canvas.dataset.engine='cpu'
  let ratio=1,buffer,depth,W,H,pixels,nx,ny,finished
+ const stamp=document.createElement('canvas');stamp.width=320;stamp.height=64
+ const brush=stamp.getContext('2d');brush.fillStyle='white';brush.font='bold 56px Arial';brush.textAlign='center';brush.fillText('ANBIUX',160,53)
+ const logo=brush.getImageData(0,0,320,64).data
  const normal=new Matrix3(),stores=new WeakMap()
  function mesh(obj,unit){
    const g=obj.geometry,xyz=g.attributes.position.array,n=g.attributes.normal.array,idx=g.index?.array
@@ -69,7 +72,7 @@ export function software(canvas){
    let v=stores.get(g)
    if(!v){v=new Float32Array(xyz.length*2);stores.set(g,v)}
    const material=obj.material.name,tex=environment(material)
-   const lens=material==='optical',cell=material==='cell'
+   const mark=obj.name==='GEO-wordmark';const lens=material==='optical',cell=material==='cell'
    for(let i=0,k=0;i<xyz.length;i+=3,k+=6){
      let x=xyz[i],y=xyz[i+1],z=xyz[i+2]
      v[k]=W/2+(x*M[0]+y*M[4]+z*M[8]+M[12])*unit
@@ -100,9 +103,15 @@ export function software(canvas){
          const ax=t*v[A+3]+u*v[B+3]+w*v[C+3],ay=t*v[A+4]+u*v[B+4]+w*v[C+4]
          nx[p]=ax*127;ny[p]=ay*127
          let value=tex[((127.5+ay*127.4)|0)*256+((127.5+ax*127.4)|0)]
-         if(cell||lens){
+         if(cell||lens||mark){
            const U=t*xyz[A/2]+u*xyz[B/2]+w*xyz[C/2],V=t*xyz[A/2+1]+u*xyz[B/2+1]+w*xyz[C/2+1]
-           if(cell){
+           if(mark){
+             const Z=t*xyz[A/2+2]+u*xyz[B/2+2]+w*xyz[C/2+2]
+             if(Z>.8&&Math.abs(U)<.399&&Math.abs(V)<.079){
+               const ix=(160+U*400)|0,iy=(32-V*400)|0
+               if(logo[4*(ix+iy*320)+3]>95)value=0xff81776f
+             }
+           }else if(cell){
              const bars=Math.abs(U*2.7-Math.round(U*2.7)),grid=Math.abs(V*18-Math.round(V*18))
              const spec=Math.max(0,1-Math.abs(U+V*.37+M[12]*.48+M[2]*.36)*4)
              const L=(bars<.009?34:grid<.12?7:0)+Math.floor(spec*spec*14)
@@ -124,7 +133,7 @@ export function software(canvas){
  function contact(unit){
    const dirs=[[1,0],[-1,0],[0,1],[0,-1],[.707,.707],[-.707,-.707],[-.707,.707],[.707,-.707]]
    const taps=[]
-   for(let i=0;i<(finished?24:8);i++){
+   for(let i=0;i<(finished?24:4);i++){
      const q=dirs[i%8],d=unit*(i<8?.046:i<16?.117:.224)
      const x=Math.round(q[0]*d),y=Math.round(q[1]*d)
      taps.push([x+y*W,x/unit,-y/unit,unit/d])
@@ -140,7 +149,7 @@ export function software(canvas){
      const rise=dz*c+tap[1]*a+tap[2]*b
      if(rise>.006)ao+=Math.min(1,(rise-.006)*tap[3])*(1-Math.abs(dz)*1.1)
     }
-    const light=1-Math.min(.56,ao*(finished?.039:.098)),k=p*4
+    const light=1-Math.min(.56,ao*(finished?.039:.18)),k=p*4
     const grain=finished?(((Math.imul(p,19239653)>>>22)&7)-3.5)*.5:0
     out[k]=out[k]*light+grain;out[k+1]=out[k+1]*light+grain;out[k+2]=out[k+2]*(light*.94+.06)+grain
    }

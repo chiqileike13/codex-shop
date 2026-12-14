@@ -107,7 +107,8 @@ export function createStudio(canvas){
        disk(base,1.004,.017,gasket,0,.241,0,true);disk(base,1.018,.041,white,0,-.115,0,true)}
      else{
        const h=id==='K3'?1.28:id==='D31' ? .97:id==='D21'?1.07:1.15
-       disk(base,.985,h,white,0,.995-h/2,0,true);
+       const housing=disk(base,.985,h,white,0,.995-h/2,0,true);
+       if(['K3','D8Q','D21','D31'].includes(id))housing.name='GEO-wordmark';
        if(h<1.15)disk(base,.932,1.18-h,gasket,0,.995-h-(1.18-h)/2,0,true);
        ring(base,.986,.006,gasket,0,.865,0).rotation.x=Math.PI/2;const lid=movable(group(base,0,1.045,0,'top cap'),0,.43,0,.04)
        disk(lid,.801,.134,white,0,0,0,true);disk(lid,.76,.04,gasket,0,-.078,0,true)
