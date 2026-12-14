@@ -45,11 +45,6 @@ function setup(root) {
   stage.addEventListener('shopify:block:select',e=>{
     const i=slides.indexOf(e.target);if(i>=0)show(i);
   });
-  const filters = root.querySelectorAll('.filters button');
-  filters.forEach((btn,i)=>btn.onclick=()=>{
-    filters.forEach(b=>b.setAttribute('aria-pressed',String(b===btn)));
-    root.querySelectorAll('[data-zone]').forEach(card=>card.hidden=i!==0&&card.dataset.zone!==btn.textContent);
-  });
 }
 setup(document);
 document.addEventListener('shopify:section:load',e=>setup(e.target));
@@ -287,6 +282,7 @@ function mountOptics(root) {
 mountOptics(document);
 document.addEventListener('shopify:section:load',e=>mountOptics(e.target));
 document.addEventListener('shopify:section:unload',e=>e.target.querySelector('.optic')?.disposeOptics?.());
+
 
 
 
