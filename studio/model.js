@@ -49,7 +49,7 @@ export function createStudio(canvas){
    if(!vertical)obj.rotation.x=Math.PI/2;return obj
  }
  function ring(p,r,w,m,x,y,z){return part(p,geometry('t'+r+':'+w,()=>new T.TorusGeometry(r,w,8,r>.25?64:24)),m,x,y,z)}
- function movable(obj,x,y,z,delay=0){moves.push([obj,obj.position.clone(),new T.Vector3(x,y,z),delay]);return obj}
+ function movable(obj,x,y,z,delay=0){moves.push([obj,obj.position.clone(),new T.Vector3(x,y,z),delay,obj.name]);return obj}
  function optics(p,x,y,z,r,n,main=true){
   const inset=main&&['D8Q','D31','D20','A22QQ'].includes(model)
   const glassScale=main?({K5:.73,K6Q:.75,A13:.78,A8:.79,D21:.72,K3:.82,A9Q:.79,K10Q:.88}[model]||1):1
@@ -115,6 +115,10 @@ export function createStudio(canvas){
 
  }
  function screw(p,x,y,z,r){
+   const anchor=movable(group(p,x,y,z,'fastener'),0,0,r*5.8)
+   p=anchor;x=y=z=0
+   disk(p,r*.39,r*2.8,rim,0,0,-r*1.4)
+
    disk(p,r,.018,black,x,y,z);disk(p,r*.76,.021,rim,x,y,z+.006)
    box(p,r*1.01,r*.2,.008,ink,x,y,z+.017,.001).rotation.z=.61
    box(p,r*.2,r*1.01,.008,ink,x,y,z+.017,.001).rotation.z=.61
@@ -152,7 +156,7 @@ export function createStudio(canvas){
      box(foot,.194,.302,.077,gasket,0,-.17,.965,.038)
      box(foot,.168,.28,.08,white,0,-.17,.974,.04)
      box(foot,.035,.117,.012,gasket,0,-.17,1.014,.006).rotation.z=.61
-     head.position.y=.802;moves.find(m=>m[0]===head)[1].y=.802
+     head.position.y=.802;const tiltSeat=moves.find(m=>m[0]===head);tiltSeat[1].y=.802;tiltSeat[2].set(0,-.46,.545)
      panelFace(head,1.254,1.572,.609,.466,white,0,-.047,1.001)
      panelFace(head,1.153,1.466,.567,.092,ink,0,-.049,1.014)
      disk(head,.544,.056,black,0,.101,1.036)
@@ -165,8 +169,8 @@ export function createStudio(canvas){
 
      box(bracket,.64,.49,.87,white,0,0,.46,.11);
      for(const x of [-.51,.51])for(const y of [-.43,.43])screw(bracket,x,y,.099,.067);
-     if(a8||id==='A9Q'){part(base,geometry('a8-top',()=>new T.SphereGeometry(1,64,32,0,2*Math.PI,0,Math.PI*.5)),white,0,.21,0).scale.y=id==='A9Q'?.855:1.03;disk(base,1,.39,white,0,.07,0,true)
-       disk(base,1.004,.017,gasket,0,.241,0,true);disk(base,1.018,.041,white,0,-.115,0,true)}
+     if(a8||id==='A9Q'){const dome=movable(group(base,0,0,0,'moulded dome'),0,.59,-.11,.18);part(dome,geometry('a8-top',()=>new T.SphereGeometry(1,64,32,0,2*Math.PI,0,Math.PI*.5)),white,0,.21,0).scale.y=id==='A9Q'?.855:1.03;disk(base,1,.39,white,0,.07,0,true)
+       disk(dome,1.004,.017,gasket,0,.241,0,true);disk(base,1.018,.041,white,0,-.115,0,true)}
      else{
        const h=id==='K3'?1.16:id==='D31' ? .94:id==='D21'?.92:1.15
        const housing=disk(base,.985,h,white,0,h/2-.155,0,true);
@@ -178,7 +182,7 @@ export function createStudio(canvas){
        disk(base,.962,.042,gasket,0,-.15,0,true);disk(base,.941,.041,white,0,-.184,0,true);
      }
      if(!k6){
-       for(let sign of [-1,1])antenna(sign,a8?.59:1.01,.25,a8?-1.82:id==='D8Q'?-.7:-.34,a8?2.16:id==='D31'?1.94:id==='D8Q'?1.81:solar?1.42:id==='A9Q'?2.06:id==='K3'?2.09:1.83)
+       for(let sign of [-1,1])antenna(sign,a8?.59:1.01,.25,a8?-1.82:id==='D8Q'?-.7:-.34,a8?2.16:id==='D31'?1.94:id==='D8Q'?(sign===1?1.28:1.81):solar?1.42:id==='A9Q'?2.06:id==='K3'?2.09:1.83)
      }
      if(dual){
        if(triple){
@@ -195,7 +199,7 @@ export function createStudio(canvas){
          for(let x of [-.59,.59]){disk(base,.194,.08,rim,x,.46,.843);ring(base,.152,.052,white,x,.46,.892);box(base,.39,.09,.06,dark,x,.46,.918)}
          optics(base,0,.47,1,.35,0,false)
        }else if(id==='D8Q'){
-         const pod=movable(group(base,.115,1.525,.81,'aux camera pod'),0,.36,.43)
+         const pod=movable(group(base,.115,1.56,.882,'aux camera pod'),0,.36,.43)
          disk(pod,.605,.62,white,0,0,0);ring(pod,.511,.051,white,0,0,.32);ball(pod,.158,.158,.1,ink,0,-.201,.323)
          optics(pod,0,.148,.344,.154,0,false)
        }else{
@@ -219,7 +223,7 @@ if(angled){face.position.z=1.21;moves[moves.length-1][1].z=1.21}
      for(let sign of [-1,1]){
        const fork=movable(group(base,.849*sign,-.634,-.108,'side pivot'),.46*sign,-.18,0,.08)
        panelFace(fork,.902,1.583,.444,.208,white,sign*.104,-.107,0).rotation.y=-sign*Math.PI/2
-       box(fork,.202,.723,.915,white,0,.192,0,.096)
+       box(fork,.194,.536,.846,white,0,.285,0,.088)
        disk(fork,.139,.134,gasket,0,-.424,0).rotation.z=Math.PI/2
      }
      // The gimbal swivels under the curved seat, with a recessed bridge above the pivot.
@@ -276,14 +280,14 @@ if(angled){face.position.z=1.21;moves[moves.length-1][1].z=1.21}
    box(chip,.72,.7,.055,pcb,0,0,0);box(chip,.42,.42,.08,dark,0,0,.06);
    for(let j=0;j<6;j++)box(chip,.03,.14,.018,gold,(j-2.5)*.09,.245,.05)
    if(id!=='D20'){
-    const sd=movable(group(head,.04,-.4,-.13,'memory slot'),1.12,-.64,.1,.1)
+    const sd=movable(group(head,.04,-.4,-.13,'memory slot'),1.12,-.68,.1,.1)
     box(sd,.46,.09,.4,rim,0,0,0);box(sd,.38,.05,.12,black,0,.005,.18)
-    const card=movable(group(sd,0,0,0,'microSD'),0,0,.81)
+    const card=movable(group(sd,0,0,0,'microSD'),0,0,.81,.47)
     box(card,.315,.04,.398,dark,0,0,.11);
     for(let j=0;j<6;j++)box(card,.029,.012,.13,gold,(j-2.5)*.044,.024,.085)
    }
    if(solar){
-    const cell=movable(group(base,0,.36,0,'battery module'),.18,0,-1.56,.13)
+    const cell=movable(group(base,0,.36,0,'battery module'),.18,.258,-2.052,.13)
     for(const x of [-.21,0,.21]){disk(cell,.098,.63,pcb,x,0,0,true);disk(cell,.077,.062,gold,x,.314,0,true)}
     const panel=movable(group(root,0,2.322,-.38,'solar array'),0,1.16,-.52)
     const size=id==='D20'?[3.37,1.93]:id==='D21'?[2.92,1.63]:id==='D8Q'?[2.49,2.16]:[1.816,2.867]
@@ -316,20 +320,20 @@ if(angled){face.position.z=1.21;moves[moves.length-1][1].z=1.21}
   // Centre the projected bounds of the side-mounted photovoltaic arrays.
   root.position.x=(id==='D8Q'?-.53:id==='D31'?.77:0)*Math.cos(turn)*(1-explode)
   root.position.y=lift-(solarShift(id)*explode)-(id==='K5' ? .46:id==='D31'||id==='D8Q'?.26:id.startsWith('D')?.56:.105)
-  for(const [object,start,move,d] of moves){
+  for(const [object,start,move,d,label] of moves){
     // Aperture stack lifts first. All poses evaluated from rest, so scrub can reverse at any frame.
-    const end=object.name.includes('front glass')?.69:object.name.includes('barrel')?.8:object.name.includes('lens seal')?.89:1
-    const delay=object.name.includes('sensor board')?.315:object.name.includes('memory slot')?.23:d
+    const end=label.includes('fastener')?.33:label.includes('memory slot')?.78:label.includes('front glass')?.69:label.includes('barrel')?.8:label.includes('lens seal')?.89:1
+    const delay=label.includes('sensor board')?.29:label.includes('memory slot')?.23:d
     const t=T.MathUtils.clamp((explode-delay)/(end-delay),0,1)
     const f=t*t*(3-2*t)
-    object.position.copy(start).addScaledVector(move,f)
+    object.position.copy(start).addScaledVector(move,f);if(label.includes('fastener'))object.rotation.z=f*Math.PI*3
   }
   if(!renderer)return;const w=canvas.clientWidth,h=canvas.clientHeight;if(!w||!h)return;
   const ratio=hq?Math.min(3,1560/Math.max(w,h)):Math.min(1.5,720/Math.max(w,h))
   if(renderer.getPixelRatio()!==ratio||canvas.width!==Math.floor(w*Math.min(ratio,devicePixelRatio))||canvas.height!==Math.floor(h*Math.min(ratio,devicePixelRatio))){
     renderer.setPixelRatio(ratio);renderer.setSize(w,h,false)
   }
-  const v=(innerWidth>760?1.23:1)*(id==="A8"||id==="A13"||id==="K3"?1.095:id==="A9Q"?1.05:1)*(1+explode*(id==="K5" ? .55:id==='D31'||id==='D8Q'?.245:.15))*(id==='K5'?3.55:id.startsWith('D')?5.82:5.01)/scale*Math.max(1,h/w*.89)
+  const v=(innerWidth>760?1.23:1)*(id==="A8"||id==="A13"||id==="K3"?1.095:id==="A9Q"?1.05:1)*(1+explode*(id==="K5" ? .87:id==='D31'||id==='D8Q'?.245:.15))*(id==='K5'?3.55:id.startsWith('D')?5.82:5.01)/scale*Math.max(1,h/w*.89)
   camera.top=v/2;camera.bottom=-v/2;camera.right=v*w/h/2;camera.left=-camera.right;
   camera.updateProjectionMatrix();renderer.render(scene,camera,hq)
  }
