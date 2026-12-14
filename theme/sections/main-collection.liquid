@@ -1,0 +1,5 @@
+<div class="wrap"><h1>{{ collection.title | escape }}</h1>{{ collection.description }}
+{% paginate collection.products by 24 %}<div class="grid">{% for item in collection.products %}{% render 'tile', item: item %}{% endfor %}</div>{{ paginate | default_pagination }}{% endpaginate %}</div>
+{% schema %}
+{"name":"collection","settings":[]}
+{% endschema %}

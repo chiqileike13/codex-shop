@@ -1,0 +1,20 @@
+<div class="wrap"><h1>Your cart</h1>
+{% if cart.empty? %}<p>Your cart is empty.</p>
+{% else %}
+<form action="{{ routes.cart_url }}" method="post">
+{% for item in cart.items %}
+<div class="line">
+<img src="{{ item.image | image_url: width: 200 }}" width="96" height="96" alt="">
+<a href="{{ item.url }}">{{ item.title | escape }}</a>
+<label>Qty <input name="updates[]" type="number" value="{{ item.quantity }}" min="0"></label>
+<strong>{{ item.final_line_price | money_with_currency }}</strong>
+<a href="{{ item.url_to_remove }}">Remove</a></div>
+{% endfor %}
+<p>Estimated total &nbsp; {{ cart.total_price | money_with_currency }}</p>
+<button type="submit" name="update">Update cart</button>
+<button class="btn" type="submit" name="checkout">Checkout</button>
+</form>{% endif %}
+<a href="{{ routes.root_url }}#cameras">Browse cameras</a></div>
+{% schema %}
+{"name":"cart","settings":[]}
+{% endschema %}

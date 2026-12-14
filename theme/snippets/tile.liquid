@@ -1,0 +1,3 @@
+<a class="card" href="{{ item.url }}">
+{% if item.featured_image %}<div class="photo"><img width="650" height="650" src="{{ item.featured_image | image_url: width: 650 }}" alt="{{ item.title | escape }}">{% unless item.available %}<small>Sold out</small>{% endunless %}</div>{% endif %}
+<h3>{{ item.title | escape }}</h3>{% if item.price %}{{ item.price | money_with_currency }}{% endif %}</a>
