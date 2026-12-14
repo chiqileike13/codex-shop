@@ -51,7 +51,7 @@ function mount(scope){
   state={turn:-.46,tilt:.16,yaw:.09,lift:0,scale:1,explode:0,p:0};
   tl=gsap.timeline({paused:true,onUpdate:render,defaults:{ease:'power2.inOut'}})
    .to(state,{turn:.02,lift:.18,scale:1.065,duration:.095},0)
-   .to(state,{turn:.32,tilt:.015,yaw:-.3,lift:card.dataset.id==='K5'?-.28:.65,scale:1.74,duration:.16},.095)
+   .to(state,{turn:.32,tilt:.015,yaw:-.3,lift:card.dataset.id==='K5'?-.28:.65,scale:1.6,duration:.16},.095)
    .to(state,{turn:-.98,tilt:.24,scale:.735,yaw:0,lift:0,duration:.18},.255)
    .to(state,{explode:1,duration:.165},.365)
    .to(state,{turn:-1.23,tilt:.33,duration:.1},.53)
@@ -106,4 +106,5 @@ function mount(scope){
 mount(document);
 document.addEventListener('shopify:section:load',e=>mount(e.target));
 document.addEventListener('shopify:section:unload',e=>e.target.querySelector('.motion')?.cleanup?.());
+
 
