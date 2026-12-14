@@ -81,7 +81,7 @@ function mountOptics(root) {
     ['Glass in motion.', 'The lens elements align along a shared optical axis.'],
     ['In focus.', 'The front ring seats against the barrel, completing the assembly.']
   ];
-  const stops = [0,.29,.51,.73,1];
+  const stops = [0,.29,.46,.73,1];
   const tau = Math.PI*2;
   const clamp = n => Math.min(1,Math.max(0,n));
   const ease = (t,a,b) => {const k=clamp((t-a)/(b-a));return k*k*(3-2*k);};
@@ -110,14 +110,14 @@ function mountOptics(root) {
     const tilt=.19+.94*open-.99*close+.055*Math.sin(t*12);
     const c=Math.cos(tilt),s=Math.sin(tilt);
     const spread=open*(1-close);
-    const zoom=1+.08*Math.sin(t*Math.PI*2)**2;
+    const zoom=1+.08*Math.sin(t*Math.PI*2)**2+.08*close;
     const span=390+540*spread;
-    const scale=Math.min(width*(portrait?.91:.60)/span,height*(portrait?.43:.63)/(380+250*spread))*zoom;
+    const scale=Math.min(width*(portrait ? .91:.60)/span,height*(portrait ? .43:.63)/(380+250*spread))*zoom;
     const twist=-.12-.32*spread-.11*Math.sin(t*6.28);
     const spin=t*2.5;
     ctx.setTransform(dpr,0,0,dpr,0,0);
     ctx.clearRect(0,0,width,height);
-    ctx.save();ctx.translate(width*(portrait?.5:.665),height*(portrait?.577:.465));
+    ctx.save();ctx.translate(width*(portrait ? .5:.665),height*(portrait ? .577:.465));
     ctx.scale(scale,scale);ctx.rotate(twist);
     function face(z,angle,fn){
       ctx.save();ctx.translate(z*s,0);ctx.scale(c,1);ctx.rotate(angle);fn();ctx.restore();
@@ -166,8 +166,9 @@ function mountOptics(root) {
     ctx.setLineDash([]);ticks(200,80,4,spin,'#7ebdf2');
     ctx.restore();
     const offset=(a,b)=>open*(1-ease(t,a,b));
-    const back=-90-285*offset(.37,.55);
-    const barrel=-39-149*offset(.50,.63);
+    
+    const barrel=-39-149*offset(.53,.64);
+    const back=barrel-51-136*offset(.37,.535);
     const rear=-13-35*offset(.59,.69);
     const mid=17+78*offset(.62,.735);
     const front=46+181*offset(.66,.78);
@@ -227,6 +228,16 @@ function mountOptics(root) {
     });
     // Coated protective glass
     glass(bezel+1,88,spin*.25,1-.66*offset(.77,.9));
+    const lock=ease(t,.88,.99);
+    if(lock>0){
+      face(bezel+2,0,()=>{
+        ctx.shadowColor="#5befff";ctx.shadowBlur=12;
+        ctx.strokeStyle="#77edff";ctx.lineWidth=2;
+        ctx.beginPath();ctx.arc(0,0,98,-Math.PI/2,tau*lock-Math.PI/2);ctx.stroke();
+        ctx.globalAlpha=Math.sin(lock*Math.PI);
+        circle(100+lock*67,null,"#63edff",1.5);
+      });
+    }
     ctx.restore();
   }
   function update(){
@@ -276,4 +287,5 @@ function mountOptics(root) {
 mountOptics(document);
 document.addEventListener('shopify:section:load',e=>mountOptics(e.target));
 document.addEventListener('shopify:section:unload',e=>e.target.querySelector('.optic')?.disposeOptics?.());
+
 
