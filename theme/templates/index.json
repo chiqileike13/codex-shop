@@ -65,7 +65,10 @@
         "cam1",
         "cam0",
         "cam3"
-      ]
+      ],
+      "settings": {
+        "headline": "Find your camera."
+      }
     }
   },
   "order": [
