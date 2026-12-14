@@ -65,8 +65,6 @@ function mountOptics(root) {
   if (!ctx) return;
   el.hidden = false;
   el.dataset.mounted = '1';
-  const jump = root.querySelector('.stage .scroll');
-  if (jump) {jump.href='#optics'; jump.textContent='↓  Inside the lens';}
   const reduced = matchMedia('(prefers-reduced-motion: reduce)');
   const buttons = [...el.querySelectorAll('.opt-steps button')];
   const chapters = [
@@ -467,3 +465,22 @@ document.addEventListener('shopify:section:unload',e=>e.target.querySelector('#c
 
 
 
+
+function mountFinder(root){
+  const section=root.querySelector('#spaces');
+  if(!section||section.dataset.ready)return;
+  section.dataset.ready='true';
+  const house=section.querySelector('.house'),range=house.querySelector('input');
+  const pins=[...house.querySelectorAll('.pin')],places=[...section.querySelectorAll('.places button')],cards=[...section.querySelectorAll('.match')];
+  range.oninput=()=>house.style.setProperty('--divide',range.value+'%');
+  function select(index){
+    cards.forEach((card,i)=>{
+      card.hidden=i!==index;
+      for(const btn of [pins[i],places[i]])btn.setAttribute('aria-pressed',String(i===index));
+    });
+  }
+  places.forEach((btn,i)=>btn.onclick=pins[i].onclick=()=>select(i));
+  select(0);
+}
+mountFinder(document);
+document.addEventListener('shopify:section:load',e=>mountFinder(e.target));

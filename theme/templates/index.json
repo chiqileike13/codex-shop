@@ -14,7 +14,10 @@
             "c": "Smart tracking",
             "mark": "360°",
             "hue": "#5056ef",
-            "mask": "lens2"
+            "mask": "lens2",
+            "place": "Driveway",
+            "hook": "See the whole driveway.",
+            "caption": "Follow movement from the gate to the garage with a panoramic view and smart tracking."
           }
         },
         "cam1": {
@@ -28,7 +31,10 @@
             "c": "Night vision",
             "mark": "3K",
             "hue": "#127596",
-            "mask": "lens1"
+            "mask": "lens1",
+            "place": "Front door",
+            "hook": "A closer look at the door.",
+            "caption": "Pan across the entrance or zoom in on the doorstep with the 5 MP outdoor camera."
           }
         },
         "cam0": {
@@ -42,7 +48,10 @@
             "c": "Colour night vision",
             "mark": "2K",
             "hue": "#914f87",
-            "mask": "lens0"
+            "mask": "lens0",
+            "place": "Living room",
+            "hook": "Stay in the conversation.",
+            "caption": "Check in at home and talk to the people in the room with two-way audio."
           }
         },
         "cam3": {
@@ -56,7 +65,10 @@
             "c": "Mains powered",
             "mark": "DUAL",
             "hue": "#245cbc",
-            "mask": "lens3"
+            "mask": "lens3",
+            "place": "Garden",
+            "hook": "Two lenses. One garden.",
+            "caption": "Use the dual-lens outdoor camera to check the patio and garden from one position."
           }
         }
       },

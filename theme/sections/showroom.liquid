@@ -1,43 +1,81 @@
 {% render 'masks' %}
 <section class="stage" aria-label="Featured cameras">
+<img class="villa" src="{{ 'home-dusk.webp' | asset_url }}" width="1672" height="941" fetchpriority="high" alt="">
 <h1 class="eyebrow">ANBIUX &nbsp; / &nbsp; Home security cameras</h1>
 {% for block in section.blocks %}
 {% assign s = block.settings %}
 {% assign camera = s.item | default: all_products[s.handle] %}
 {% if camera != blank and camera.title != blank %}
 <article class="slide" data-hue="{{ s.hue }}" {{ block.shopify_attributes }}>
-<div class="mark" aria-hidden="true">{{ s.mark | escape }}</div>
+
 <a class="figure" href="{{ camera.url }}" aria-label="{{ s.title | escape }}">
 <img width="1000" height="1000" src="{{ camera.featured_image | image_url: width: 1000 }}" alt="{{ s.title | escape }}" {% if s.mask != 'full' and s.mask != blank %}style="clip-path:url(#{{ s.mask }})"{% endif %}>
 </a>
-<div class="caption"><h2>{{ s.title | escape }}</h2>
+<div class="caption"><div class="model-line">{{ s.title | escape }} &nbsp; / &nbsp; {{ camera.price | money_with_currency }}{% unless camera.available %} &nbsp; · &nbsp; Sold out{% endunless %}</div><h2>{{ s.hook | default: s.title | escape }}</h2>
 <p>{{ s.a | escape }} <b>·</b> {{ s.b | escape }} <b>·</b> {{ s.c | escape }}</p>
-<a class="btn" href="{{ camera.url }}">Explore camera <span>↗</span></a></div>
+<a class="btn" href="{{ camera.url }}">View camera <span>↗</span></a> <a class="alternate" href="#compare">Compare models ↓</a></div>
 </article>
 {% endif %}{% endfor %}
 <div class="controls"><button aria-label="Previous camera" data-step="-1">←</button><output aria-live="polite"></output><button aria-label="Next camera" data-step="1">→</button></div>
-<a class="scroll" href="#cameras">↓ &nbsp; All cameras</a>
+<a class="scroll" href="#spaces">↓ &nbsp; Explore by space</a>
 </section>
-{% if section.settings.optics != false %}
-<section class="optic" id="optics" aria-label="Inside a camera lens" hidden>
-  <div class="opt-pin">
-    <div class="opt-top"><span>ANBIUX &nbsp; / &nbsp; OPTICS</span><a href="#cameras">Skip to cameras ↓</a></div>
-    <canvas aria-hidden="true"></canvas>
-    <div class="opt-copy">
-      <div class="opt-label">01 &nbsp; / &nbsp; 07</div>
-      <h2>Inside the lens.</h2>
-      <p>Scroll to take the optical assembly apart.</p>
+
+<section id="spaces" class="spaces">
+  <div class="chapter">01 &nbsp; / &nbsp; Camera finder</div>
+  <div class="space-title"><h2>Where do you need a camera?</h2>
+  <p>Choose a space to see a matching model.</p></div>
+  <div class="space-body">
+    <div class="house">
+      <img src="{{ 'home-dusk.webp' | asset_url }}" width="1672" height="941" alt="An illuminated home at dusk">
+      <img class="day" src="{{ 'home-day.webp' | asset_url }}" width="1672" height="941" loading="lazy" alt="">
+      <span class="time left">Day</span><span class="time right">Dusk</span>
+      <div class="divider" aria-hidden="true"><i>‹ ›</i></div>
+      <input type="range" min="0" max="100" value="39" aria-label="Day and dusk illustration divider">
+      {% for block in section.blocks %}
+{% assign s = block.settings %}
+{% assign camera = s.item | default: all_products[s.handle] %}
+{% if camera != blank and camera.title != blank %}
+<button class="pin" data-lens="{{ s.mask }}" aria-label="{{ s.place | escape }}"><span>{{ forloop.index }}</span></button>{% endif %}{% endfor %}
     </div>
-    <div class="opt-foot">
-      <div class="opt-track"><i></i></div>
-      <div class="opt-steps" aria-label="Optical assembly stages">
-        <button>Overview</button><button>Layers</button><button>Light</button><button>Sensor</button><button>Glass</button><button>Iris</button><button>Focus</button>
-      </div>
-      <div class="opt-note">Concept illustration · Not model-specific</div>
+    <div class="pick">
+      <div class="places">{% for block in section.blocks %}
+{% assign s = block.settings %}
+{% assign camera = s.item | default: all_products[s.handle] %}
+{% if camera != blank and camera.title != blank %}
+<button>{{ s.place | default: s.title | escape }}</button>{% endif %}{% endfor %}</div>
+      <div aria-live="polite">{% for block in section.blocks %}
+{% assign s = block.settings %}
+{% assign camera = s.item | default: all_products[s.handle] %}
+{% if camera != blank and camera.title != blank %}
+
+        <div class="match" {% unless forloop.first %}hidden{% endunless %}>
+          <h3>{{ s.title | escape }}</h3><p>{{ s.caption | escape }}</p>
+          <div class="match-link"><a href="{{ camera.url }}">View camera ↗</a><small>{{ camera.price | money_with_currency }}{% unless camera.available %} · Sold out{% endunless %}</small></div>
+        </div>
+      {% endif %}{% endfor %}</div>
     </div>
   </div>
+  <small class="disclaimer">Drag to change the light. AI-generated illustration, not camera footage.</small>
 </section>
-{% endif %}
+<section id="compare" class="range">
+<div class="chapter">02 &nbsp; / &nbsp; Side by side</div>
+<div class="space-title"><h2>Compare cameras.</h2><a href="#cameras">Full product tour ↓</a></div>
+<div class="matrix">
+{% for block in section.blocks %}
+{% assign s = block.settings %}
+{% assign camera = s.item | default: all_products[s.handle] %}
+{% if camera != blank and camera.title != blank %}
+
+<a class="option" href="{{ camera.url }}">
+<div class="mini"><img width="1000" height="1000" src="{{ camera.featured_image | image_url: width: 480 }}" alt="{{ s.title | escape }}" {% if s.mask != 'full' and s.mask != blank %}style="clip-path:url(#{{ s.mask }})"{% endif %}>
+</div>
+<h3>{{ s.title | escape }}</h3>
+<span>{{ camera.price | money_with_currency }}{% unless camera.available %} · Sold out{% endunless %}</span>
+<dl><dt>Placement</dt><dd>{{ s.zone | escape }}</dd><dt>View</dt><dd>{{ s.a | escape }}</dd><dt>Features</dt><dd>{{ s.b | escape }}<br>{{ s.c | escape }}</dd></dl>
+<strong>View model ↗</strong>
+</a>
+{% endif %}{% endfor %}
+</div></section>
 <section id="cameras" aria-label="Camera collection">
 <div class="lineup">
   <div class="lineup-head">
@@ -46,7 +84,7 @@
       {% assign options = 'All,Outdoor,Indoor' | split: ',' %}
       {% for label in options %}<button aria-pressed="{% if forloop.first %}true{% else %}false{% endif %}">{{ label }}</button>{% endfor %}
     </div>
-    <a href="#compare">Compare ↓</a>
+    <a href="#compare">Compare ↑</a>
   </div>
   <div class="exhibits">
     <canvas aria-hidden="true"></canvas>
@@ -72,20 +110,41 @@
   <div class="selector" aria-label="Choose a camera"></div>
 </div>
 </section>
-<section id="compare" class="range"><h2>Compare cameras.</h2>
-{% for block in section.blocks %}
-{% assign s = block.settings %}
-{% assign camera = s.item | default: all_products[s.handle] %}
-{% if camera != blank and camera.title != blank %}
-<a class="spec" href="{{ camera.url }}"><strong>{{ s.title | escape }}</strong><span>{{ s.zone | escape }}</span><span>{{ s.a | escape }}</span><span>{{ s.b | escape }}</span><span>{{ s.c | escape }}</span><span>{{ camera.price | money_with_currency }} ↗</span></a>
-{% endif %}{% endfor %}
+
+{% if section.settings.optics != false %}
+<section class="optic" id="optics" aria-label="Inside a camera lens" hidden>
+  <div class="opt-pin">
+    <div class="opt-top"><span>ANBIUX &nbsp; / &nbsp; OPTICS</span><a href="#compare">Compare models ↓</a></div>
+    <canvas aria-hidden="true"></canvas>
+    <div class="opt-copy">
+      <div class="opt-label">01 &nbsp; / &nbsp; 07</div>
+      <h2>Inside the lens.</h2>
+      <p>Scroll to take the optical assembly apart.</p>
+    </div>
+    <div class="opt-foot">
+      <div class="opt-track"><i></i></div>
+      <div class="opt-steps" aria-label="Optical assembly stages">
+        <button>Overview</button><button>Layers</button><button>Light</button><button>Sensor</button><button>Glass</button><button>Iris</button><button>Focus</button>
+      </div>
+      <div class="opt-note">Concept illustration · Not model-specific</div>
+    </div>
+  </div>
 </section>
+{% endif %}
+
 <section id="help" class="range"><h2>Need a hand?</h2><a class="btn" href="{{ pages.contact.url | default: '/pages/contact' }}">Contact support <span>↗</span></a></section>
+
 {% schema %}
 {
   "name": "Camera showroom",
   "limit": 1,
-  "settings": [{"type":"checkbox","id":"optics","label":"Scroll through lens assembly","default":true},
+  "settings": [
+    {
+      "type": "checkbox",
+      "id": "optics",
+      "label": "Scroll through lens assembly",
+      "default": true
+    },
     {
       "type": "text",
       "id": "headline",
@@ -172,12 +231,24 @@
             }
           ],
           "default": "full"
+        },
+        {
+          "type": "text",
+          "id": "place",
+          "label": "Home area"
+        },
+        {
+          "type": "text",
+          "id": "hook",
+          "label": "Hero headline"
+        },
+        {
+          "type": "textarea",
+          "id": "caption",
+          "label": "Placement advice"
         }
       ]
     }
   ]
 }
 {% endschema %}
-
-
-

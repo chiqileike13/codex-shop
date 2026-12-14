@@ -1,8 +1,8 @@
 {% assign variant = product.selected_or_first_available_variant %}
 <div class="wrap detail">
 <div>{% for image in product.images %}<img src="{{ image | image_url: width: 1200 }}" width="{{ image.width }}" height="{{ image.height }}" alt="{{ image.alt | default: product.title | escape }}">{% endfor %}</div>
-<div><h1>{{ product.title | escape }}</h1>
-<strong>{{ variant.price | money_with_currency }}</strong>
+<div><div class="chapter">ANBIUX / Home security</div><h1>{% case product.id %}{% when 10530888548631 %}3-in-1 Outdoor{% when 10530891235607 %}3K Outdoor{% when 10530892677399 %}2K Indoor{% when 10530730508567 %}AQB Dual Lens{% else %}{{ product.title | escape }}{% endcase %}</h1>
+<strong class="model-price">{{ variant.price | money_with_currency }}</strong>
 {% if variant.compare_at_price > variant.price %}<s>{{ variant.compare_at_price | money_with_currency }}</s>{% endif %}
 {% form 'product', product %}
 {{ form.errors | default_errors }}
@@ -13,9 +13,9 @@
 {% if variant.available %}
 <label>Quantity <input type="number" name="quantity" value="1" min="1"></label>
 <button class="btn" type="submit">Add to cart</button>
-{% else %}<button class="btn" disabled>Sold out</button><p><a href="{{ pages.contact.url | default: '/pages/contact' }}">Ask about availability</a></p>{% endif %}
+{% else %}<p>Sold out</p><a class="btn" href="{{ pages.contact.url | default: '/pages/contact' }}">Ask about availability ↗</a>{% endif %}
 {% endform %}
-{{ product.description }}
+<details><summary>Full product details</summary><h2 style="font-size:20px">{{ product.title | escape }}</h2>{{ product.description }}</details>
 <p><a href="{{ routes.root_url }}#compare">Compare cameras</a></p></div></div>
 <script type="application/ld+json">{{ product | structured_data }}</script>
 {% schema %}
