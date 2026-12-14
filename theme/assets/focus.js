@@ -414,7 +414,7 @@ function mountCollection(root){
       item.querySelector('.serial span').textContent='0'+(i+1)+'  /  0'+active.length;
     }
     const phase=run?(f-i+.5):.5;
-    tabs.forEach((tab,j)=>tab.style.setProperty('--fill',String(Math.max(0,Math.min(1,f-active.indexOf(items[j])+.5))));
+    tabs.forEach((tab,j)=>tab.style.setProperty('--fill',String(clamp(f-active.indexOf(items[j])+.5))));
     item.style.setProperty('--lift',((.5-phase)*7)+'%');
     paint(item.dataset.mask,phase);
   }
@@ -427,4 +427,5 @@ function mountCollection(root){
 mountCollection(document);
 document.addEventListener('shopify:section:load',e=>mountCollection(e.target));
 document.addEventListener('shopify:section:unload',e=>e.target.querySelector('#cameras')?.dispose?.());
+
 
