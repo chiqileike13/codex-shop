@@ -1,19 +1,75 @@
 // A depth-buffered CPU renderer for exactly the same Three.js meshes.
 // World Y is up; this scene's orthographic camera looks along -Z.
 import {Matrix3} from 'three'
+// Orthographic studio lighting for the software rasterizer. Tables are shared by
+// all models, so the hot loop only interpolates normals and samples the finish.
+const clamp=x=>Math.min(255,Math.max(0,x))
+const gaussian=(x,w)=>Math.exp(-x*x/(w*w))
+const finishNames=['porcelain','alloy','graphite','rubber','optical','cell','brass','board','emitter','sensor','ink','reflector','silicone']
+const maps=new Map()
+function environment(name){
+ if(maps.has(name))return maps.get(name)
+ const tex=new Uint32Array(256*256)
+ for(let py=0;py<256;py++)for(let px=0;px<256;px++){
+  let x=px/127.5-1,y=py/127.5-1,z=Math.sqrt(Math.max(0,1-x*x-y*y))
+  const diff=Math.max(0,.55*z-.56*x+.62*y)
+  const a=Math.max(0,-.65*x+.68*y+.32*z)
+  const b=Math.max(0,x*.93+y*.24-.16*z)
+  const key=gaussian(x+.47+.16*y,.29)*gaussian(y-.24,.95)
+  const soft=gaussian(x+.18,.54)*gaussian(y-.60,.33)
+  const strip=gaussian(x-.81+y*.09,.085)*gaussian(y-.08,.87)
+  const edge=(1-z)**3
+  const sky=gaussian(y-.82,.18)
+  const glint=gaussian(x+.42+.09*y,.055)*gaussian(y-.16,.73)
+  const gloss=key*29+soft*25+strip*78+sky*36+edge*21+glint*21
+  let R,G,B
+  if(name==='porcelain'||name==='silicone'){
+    const L=105+diff*89+key*30+soft*13+b*48+edge*24+strip*18+y*14+a*12
+    const k=name==='silicone'?.81:1
+    R=(L-12+diff*11)*k;G=(L-5+diff*6)*k;B=(L+18-15*diff+strip*12)*k
+  }else if(name==='alloy'||name==='reflector'){
+    const v=x*.78+y*.69
+    const L=54+diff*53+gloss*1.21+gaussian(v+.52,.088)*113+gaussian(v-.43,.15)*105+gaussian(y+.67,.048)*105+gaussian(v+.74,.02)*75
+    R=L*.95;G=L;B=L*1.07+9
+  }else if(name==='graphite'||name==='rubber'||name==='ink'){
+    const f=name==='graphite'?1:name==='ink'?.23:.44
+    const L=(9+diff*17+gloss*.55+glint*17+edge*27)*f
+    R=L;G=L+2;B=L+6+strip*11
+  }else if(name==='optical'){
+    const radius=Math.sqrt(x*x+y*y)
+    const blue=gaussian(radius-.65,.14),teal=gaussian(radius-.40,.052)
+    const band=gaussian(x*.53+y-.42,.092)*gaussian(x+.3,.32)
+    const second=gaussian(x*.62+y+.53,.045)*gaussian(x-.21,.33)
+    const spot=gaussian(x+.22,.061)*gaussian(y-.25,.058)
+    R=4+blue*12+band*105+second*112+spot*215
+    G=7+blue*54+band*185+teal*38+second*54+spot*238
+    B=15+blue*96+band*216+teal*35+second*174+spot*253
+  }else if(name==='cell'){
+    const L=8+diff*8+soft*23+key*7+sky*25+strip*28
+    R=L;G=L+9;B=L+24
+  }else if(name==='brass'||name==='emitter'){
+    const L=name==='brass'?108+diff*99+gloss:194+diff*42+gloss
+    R=L+19;G=L*.87;B=L*.49
+  }else if(name==='sensor'){R=34+soft*39;G=62+gloss;B=84+gloss}
+  else {R=8+gloss*.2;G=36+diff*24;B=38+gloss*.22}
+  tex[py*256+px]=(255<<24)|(clamp(B)<<16)|(clamp(G)<<8)|clamp(R)
+ }
+ maps.set(name,tex);return tex
+}
+
+
 export function software(canvas){
  const ctx=canvas.getContext('2d',{alpha:true})
  canvas.dataset.engine='cpu'
- let ratio=1,buffer,depth,W,H
+ let ratio=1,buffer,depth,W,H,pixels,nx,ny,finished
  const normal=new Matrix3(),stores=new WeakMap()
  function mesh(obj,unit){
    const g=obj.geometry,xyz=g.attributes.position.array,n=g.attributes.normal.array,idx=g.index?.array
    const M=obj.matrixWorld.elements,N=normal.getNormalMatrix(obj.matrixWorld).elements
    let v=stores.get(g)
    if(!v){v=new Float32Array(xyz.length*2);stores.set(g,v)}
-   const mat=obj.material,c=mat.color,lit=!mat.isMeshBasicMaterial
-   const srgb=x=>255*(x<=.00313?x*12.92:1.055*x**(1/2.4)-.055)
-   const R=srgb(c.r),G=srgb(c.g),B=srgb(c.b)
+   const material=obj.material.name,tex=environment(material)
+   const lens=material==='optical',cell=material==='cell'
    for(let i=0,k=0;i<xyz.length;i+=3,k+=6){
      let x=xyz[i],y=xyz[i+1],z=xyz[i+2]
      v[k]=W/2+(x*M[0]+y*M[4]+z*M[8]+M[12])*unit
@@ -22,14 +78,7 @@ export function software(canvas){
      x=n[i];y=n[i+1];z=n[i+2]
      let a=x*N[0]+y*N[3]+z*N[6],b=x*N[1]+y*N[4]+z*N[7],d=x*N[2]+y*N[5]+z*N[8]
      const f=1/Math.sqrt(a*a+b*b+d*d||1);a*=f;b*=f;d*=f
-     const key=Math.max(0,-a*.54+b*.69+d*.48)
-     const rim=Math.max(0,a*.86+b*.3-d*.34)
-     const edge=Math.max(0,-a*.91-b*.18-d*.29)
-     const shine=Math.max(0,-a*.31+b*.44+d*.842)**32*76
-     const light=lit ? .52+.15*b+.49*key+.22*rim:1
-     v[k+3]=R*light+(lit?shine+edge*92:0)
-     v[k+4]=G*light+(lit?shine+rim*28+edge*36:0)
-     v[k+5]=B*light+(lit?shine+rim*75+16:0)
+     v[k+3]=a;v[k+4]=b;v[k+5]=d
    }
    const count=idx?idx.length:xyz.length/3,out=buffer.data
    for(let i=0;i<count;i+=3){
@@ -48,20 +97,59 @@ export function software(canvas){
          const z=t*v[A+2]+u*v[B+2]+w*v[C+2]
          if(z<=depth[p])continue
          depth[p]=z
-         const k=p*4
-         out[k]=t*v[A+3]+u*v[B+3]+w*v[C+3];out[k+1]=t*v[A+4]+u*v[B+4]+w*v[C+4]
-         out[k+2]=t*v[A+5]+u*v[B+5]+w*v[C+5];out[k+3]=255
+         const ax=t*v[A+3]+u*v[B+3]+w*v[C+3],ay=t*v[A+4]+u*v[B+4]+w*v[C+4]
+         nx[p]=ax*127;ny[p]=ay*127
+         let value=tex[((127.5+ay*127.4)|0)*256+((127.5+ax*127.4)|0)]
+         if(cell||lens){
+           const U=t*xyz[A/2]+u*xyz[B/2]+w*xyz[C/2],V=t*xyz[A/2+1]+u*xyz[B/2+1]+w*xyz[C/2+1]
+           if(cell){
+             const bars=Math.abs(U*6-Math.round(U*6)),grid=Math.abs(V*47-Math.round(V*47))
+             const spec=Math.max(0,1-Math.abs(U+V*.47+M[12]*.48+M[2]*.36)*4)
+             const L=(bars<.014?40:grid<.08?12:0)+Math.floor(spec*spec*14)
+             value+=L*65793
+           }else{
+             const q=U*U+V*V
+             if(q<.013&&ay<.16)value=0xff0d0805
+           }
+         }
+         pixels[p]=value
        }
      }
    }
  }
+ // Screen-space horizon samples darken the intersections between casing,
+ // lens seats and fixings. The smooth-plane slope is subtracted first.
+ function contact(unit){
+   const dirs=[[1,0],[-1,0],[0,1],[0,-1],[.707,.707],[-.707,-.707],[-.707,.707],[.707,-.707]]
+   const taps=[]
+   for(let i=0;i<(finished?24:8);i++){
+     const q=dirs[i%8],d=unit*(i<8?.046:i<16?.117:.224)
+     const x=Math.round(q[0]*d),y=Math.round(q[1]*d)
+     taps.push([x+y*W,x/unit,-y/unit,unit/d])
+   }
+   const out=buffer.data
+   for(let p=0;p<W*H;p++){
+    const z=depth[p];if(z===-Infinity)continue
+    const a=nx[p]/127,b=ny[p]/127,c=Math.sqrt(Math.max(0,1-a*a-b*b))
+    let ao=0
+    for(let j=0;j<taps.length;j++){
+     const tap=taps[j],dz=depth[p+tap[0]]-z
+     if(dz<-.25||dz>.85||!Number.isFinite(dz))continue
+     const rise=dz*c+tap[1]*a+tap[2]*b
+     if(rise>.006)ao+=Math.min(1,(rise-.006)*tap[3])*(1-Math.abs(dz)*1.1)
+    }
+    const light=1-Math.min(.56,ao*(finished?.039:.098)),k=p*4
+    const grain=finished?(((Math.imul(p,19239653)>>>22)&7)-3.5)*.5:0
+    out[k]=out[k]*light+grain;out[k+1]=out[k+1]*light+grain;out[k+2]=out[k+2]*(light*.94+.06)+grain
+   }
+ }
  return {getPixelRatio:()=>ratio,setPixelRatio:r=>ratio=r,setSize(w,h){
    W=canvas.width=Math.max(1,Math.floor(w*ratio));H=canvas.height=Math.max(1,Math.floor(h*ratio))
-   buffer=ctx.createImageData(W,H);depth=new Float32Array(W*H)
- },render(scene,camera){
+   buffer=ctx.createImageData(W,H);depth=new Float32Array(W*H);pixels=new Uint32Array(buffer.data.buffer);nx=new Int8Array(W*H);ny=new Int8Array(W*H)
+ },render(scene,camera,hq){finished=hq;
    scene.updateMatrixWorld(true);buffer.data.fill(0);depth.fill(-Infinity)
    const unit=H/(camera.top-camera.bottom)
    scene.traverseVisible(obj=>{if(obj.isMesh)mesh(obj,unit)})
-   ctx.putImageData(buffer,0,0)
+   contact(unit);ctx.putImageData(buffer,0,0)
  },dispose(){buffer=depth=null}}
 }

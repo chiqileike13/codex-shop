@@ -7,13 +7,15 @@ export function createStudio(canvas){
  const renderer=software(canvas);
  const scene=new T.Scene(), camera=new T.OrthographicCamera(-3,3,3,-3,.1,100);
  camera.position.set(0,0,15);
- function light(c,i,x,y,z){const l=new T.DirectionalLight(c,i);l.position.set(x,y,z);scene.add(l)}
- scene.add(new T.HemisphereLight(0xeff5ff,0x70638b,1.45));
- light(0xfffaf0,2.1,-4,6,4);light(0x92baff,2.4,4,3,-4);light(0xff8b3f,1.8,-4,-1,-3);
- light(0xb1c8ff,.48,3,-1,4);
- const mat=(c,m=.08,r=.35)=>new T.MeshStandardMaterial({color:c,roughness:r,metalness:m});
- const white=mat(0xeeeeef),rim=mat(0xa7b0bf,.42),dark=mat(0x12131b,.35),black=mat(0x030612),pcb=mat(0x146569),gold=mat(0xf2b56a,.45),blue=mat(0x204388,.18);
- const glow=c=>new T.MeshBasicMaterial({color:c}), led=glow(0xffdfa4), glint=glow(0xe2faff);
+ function finish(name,color,metalness,roughness){
+   const m=new T.MeshStandardMaterial({color,metalness,roughness});m.name=name;return m
+ }
+ const white=finish('porcelain',0xe5e8ef,0,.36),rim=finish('alloy',0xabb1bd,1,.26)
+ const dark=finish('graphite',0x22242a,0,.27),black=finish('rubber',0x101117,0,.52)
+ const pcb=finish('board',0x123c39,0,.42),gold=finish('brass',0xb3995f,1,.26)
+ const blue=finish('sensor',0x264996,0,.2),glassMat=finish('optical',0x10214a,0,.075)
+ const led=finish('emitter',0xffdf80,0,.27),glint=finish('reflector',0xdedfe8,1,.14)
+ const cellMat=finish('cell',0x101c33,0,.22),ink=finish('ink',0x080a10,0,.15),gasket=finish('silicone',0x959faa,0,.5)
  const cache=new Map(), geometry=(k,fn)=>{if(!cache.has(k))cache.set(k,fn());return cache.get(k)};
  let root,moves=[],head,model;
  function group(parent,x=0,y=0,z=0,name='assembly'){
@@ -21,20 +23,29 @@ export function createStudio(canvas){
  }
  function part(parent,g,m,x,y,z){const a=new T.Mesh(g,m);a.position.set(x,y,z);parent.add(a);return a}
  function box(p,w,h,d,m,x,y,z,r=.04){
-  return part(p,geometry([w,h,d,r].join(),()=>new RoundedBoxGeometry(w,h,d,1,r)),m,x,y,z)
+  return part(p,geometry([w,h,d,r].join(),()=>new RoundedBoxGeometry(w,h,d,w>.5?3:1,r)),m,x,y,z)
  }
- function ball(p,w,h,d,m,x,y,z){const b=part(p,geometry('ball',()=>new T.SphereGeometry(1,32,22)),m,x,y,z);b.scale.set(w,h,d);return b}
+ function ball(p,w,h,d,m,x,y,z){const b=part(p,geometry('ball',()=>new T.SphereGeometry(1,52,34)),m,x,y,z);b.scale.set(w,h,d);return b}
  function disk(p,r,h,m,x,y,z,vertical=false){
-   const obj=part(p,geometry('d'+r+':'+h,()=>new T.CylinderGeometry(r,r,h,r>.32?44:16)),m,x,y,z);
+   const obj=part(p,geometry('d'+r+':'+h,()=>{
+     if(r<.16)return new T.CylinderGeometry(r,r,h,20)
+     const bevel=Math.min(r*.083,h*.29,.072),points=[new T.Vector2(0,-h/2)]
+     for(let sign of [-1,1])for(let i=0;i<=5;i++){
+       const angle=(i/5+(sign===-1?-1:0))*Math.PI/2
+       points.push(new T.Vector2(r-bevel+bevel*Math.cos(angle),sign*(h/2-bevel)+bevel*Math.sin(angle)))
+     }
+     points.push(new T.Vector2(0,h/2))
+     return new T.LatheGeometry(points,r>.42?72:40)
+   }),m,x,y,z);
    if(!vertical)obj.rotation.x=Math.PI/2;return obj
  }
- function ring(p,r,w,m,x,y,z){return part(p,geometry('t'+r+':'+w,()=>new T.TorusGeometry(r,w,6,r>.25?40:16)),m,x,y,z)}
+ function ring(p,r,w,m,x,y,z){return part(p,geometry('t'+r+':'+w,()=>new T.TorusGeometry(r,w,8,r>.25?64:24)),m,x,y,z)}
  function movable(obj,x,y,z,delay=0){moves.push([obj,obj.position.clone(),new T.Vector3(x,y,z),delay]);return obj}
  function optics(p,x,y,z,r,n,main=true){
   const base=group(p,x,y,z,'optics');base.scale.setScalar(r);
   const face=movable(group(base,0,0,0,'LED carrier'),0,0,main?1.65:.68,.07)
   const isK10=main&&model==='K10Q';
-  const carrier=part(face,geometry('ringCarrier',()=>new T.RingGeometry(.43,.99,48)),isK10?white:dark,0,0,.046)
+  const carrier=part(face,geometry('ringCarrier',()=>new T.RingGeometry(.43,.99,72)),isK10?white:dark,0,0,.046)
   const cover=movable(group(base,0,0,.01,'lens seal'),0,0,main?2.19:.88,.12)
   ring(cover,.474,.033,rim,0,0,.027);ring(cover,.415,.031,black,0,0,.021);
   ring(face,.969,.033,isK10?white:dark,0,0,0);ring(face,.961,.024,rim,0,0,.056)
@@ -48,20 +59,32 @@ export function createStudio(canvas){
    if(isK10){const coords=[[-.71,.29],[-.71,0],[-.71,-.29],[.71,.29],[.71,0],[.71,-.29],[-.15,-.706],[.15,-.706]];[u,v]=coords[i]}
    if(main&&model==='D31'){u=(i-1.5)*.295;v=.68}
    if(main&&model==='D21'){u=(i<2?-.62:.62);v=i%2?-.25:.25}
-   disk(face,.15,.065,black,u,v,.077);ring(face,.116,.018,rim,u,v,.112);
-   disk(face,.102,.05,i%2?led:white,u,v,.119);disk(face,.043,.01,gold,u,v,.148)
+   lamp(face,u,v,.116,.145)
   }
   const barrel=movable(group(base,0,0,.12,'lens barrel'),0,0,main?2.92:1.1,.02)
   disk(barrel,.483,.18,black,0,0,0);ring(barrel,.432,.025,rim,0,0,.093);
   disk(barrel,.38,.12,dark,0,0,.09);ring(barrel,.33,.018,blue,0,0,.16)
   const glass=movable(group(base,0,0,.28,'front glass'),0,0,main?3.99:1.4);
-  ball(glass,.303,.303,.103,blue,0,0,0);ball(glass,.237,.237,.09,black,0,0,.038)
-  ball(glass,.087,.048,.018,glint,-.085,.095,.121);ball(glass,.045,.045,.018,led,.091,-.09,.122)
+  disk(glass,.316,.034,ink,0,0,0)
+  ball(glass,.289,.289,.183,glassMat,0,0,.014)
+  for(let j=0;j<3;j++)ring(barrel,.48,.009,j===0?rim:dark,0,0,-.045+j*.039)
+  ring(glass,.305,.009,glint,0,0,.042)
+ }
+ function screw(p,x,y,z,r){
+   disk(p,r,.018,black,x,y,z);disk(p,r*.76,.021,rim,x,y,z+.006)
+   box(p,r*1.01,r*.2,.008,ink,x,y,z+.017,.001).rotation.z=.61
+   box(p,r*.2,r*1.01,.008,ink,x,y,z+.017,.001).rotation.z=.61
+ }
+ function lamp(p,x,y,z,r){
+   const h=group(p,x,y,z,'reflector');h.scale.setScalar(r)
+   disk(h,1,.32,ink,0,0,0);ring(h,.82,.095,glint,0,0,.152)
+   disk(h,.72,.21,rim,0,0,.136);ring(h,.56,.076,glint,0,0,.24)
+   disk(h,.42,.072,black,0,0,.236);box(h,.465,.465,.1,led,0,0,.279,.035)
  }
  function antenna(sign,x,y,z,h){
    const g=movable(group(root,sign*x,y,z,'antenna'),sign*.64,.27,-.27,.13)
    disk(g,.069,h,white,0,h/2,0,true);ball(g,.069,.074,.069,white,0,h,0)
-   disk(g,.091,.24,rim,0,.12,0,true)
+   disk(g,.088,.217,white,0,.11,0,true);disk(g,.076,.023,gasket,0,.231,0,true);disk(g,.08,.045,white,0,.254,0,true)
  }
  function build(id){
    if(root)scene.remove(root);root=group(scene);moves=[];model=id
@@ -71,23 +94,24 @@ export function createStudio(canvas){
    if(indoor){
      disk(base,.97,1.15,white,0,.38,0,true);ball(base,.97,.91,.97,white,0,.9,0);
      disk(base,.97,.53,white,0,-.5,0,true);disk(base,.96,.06,dark,0,-.218,0,true);
-     disk(base,.165,.045,rim,0,-.48,.965);disk(base,.135,.05,white,0,-.48,.975)
-     head.position.y=.83;moves.find(m=>m[0]===head)[1].y=.83;ball(head,.714,.735,.249,dark,0,0,.81);
+     disk(base,.165,.045,rim,0,-.48,.965);disk(base,.135,.05,white,0,-.48,.975);ring(base,.072,.006,gasket,0,-.48,1.001);disk(base,.944,.05,black,0,-.759,0,true)
+     head.position.y=.83;moves.find(m=>m[0]===head)[1].y=.83;ball(head,.747,.766,.262,ink,0,0,.81);ring(head,.704,.021,gasket,0,0,.882);
      optics(head,0,0,1.052,.58,2)
    }else{
      const bracket=movable(group(root,0,.31,-1.32,'wall plate'),0,.37,-1.12,.06);
      box(bracket,1.35,1.29,.18,white,0,0,0,.085);
      box(bracket,.64,.49,.87,white,0,0,.46,.11);
-     for(const x of [-.51,.51])for(const y of [-.43,.43])disk(bracket,.055,.056,rim,x,y,.099);
-     if(a8){ball(base,1,.91,1,white,0,.21,0);disk(base,1,.39,white,0,.07,0,true)}
+     for(const x of [-.51,.51])for(const y of [-.43,.43])screw(bracket,x,y,.099,.067);
+     if(a8){ball(base,1,.91,1,white,0,.21,0);disk(base,1,.39,white,0,.07,0,true)
+       disk(base,.995,.019,rim,0,.291,0,true);disk(base,1.018,.041,white,0,-.115,0,true)}
      else{
-       disk(base,.985,1.15,white,0,.42,0,true);ring(base,.976,.012,rim,0,.918,0).rotation.x=Math.PI/2;const lid=movable(group(base,0,1.045,0,'top cap'),0,.43,0,.04)
-       disk(lid,.83,.14,white,0,0,0,true);disk(lid,.76,.04,rim,0,-.078,0,true)
-       for(let x of [-.51,.51])for(let z of [-.32,.32])disk(lid,.033,.05,dark,x,.063,z,true)
-       disk(base,.991,.055,rim,0,-.15,0,true);
+       disk(base,.985,1.15,white,0,.42,0,true);ring(base,.984,.004,gasket,0,.89,0).rotation.x=Math.PI/2;const lid=movable(group(base,0,1.045,0,'top cap'),0,.43,0,.04)
+       disk(lid,.801,.134,white,0,0,0,true);disk(lid,.76,.04,gasket,0,-.078,0,true)
+       for(let x of [-.51,.51])for(let z of [-.32,.32])disk(lid,.024,.014,rim,x,.066,z,true)
+       disk(base,.956,.042,dark,0,-.15,0,true);disk(base,.941,.041,white,0,-.184,0,true);
      }
-     if(id!=='K6Q'){
-       for(let sign of [-1,1])antenna(sign,a8 ? .59:1.01,.25,a8?-1.22:-.34,solar?1.35:1.82)
+     if(!k6){
+       for(let sign of [-1,1])antenna(sign,a8 ? .59:1.01,.25,a8?-1.22:-.34,a8?2.16:solar?1.42:id==="A9Q"?1.97:id==="K3"?2.09:1.82)
      }
      if(dual){
        if(k6){
@@ -102,12 +126,12 @@ export function createStudio(canvas){
          const face=movable(group(base,0,.48,1.14,'upper window'),0,0,.49,.24);
          const angled=id==='A9Q';
          face.rotation.x=angled ? .16:0;if(angled){face.position.z=1.21;moves[moves.length-1][1].z=1.21}
-         box(base,1.43,.94,.6,white,0,.48,.815,.135);
+         box(base,1.43,.94,.6,white,0,.48,.81,.164);
          if(id==='D20'){disk(face,.24,.15,dark,0,.43,-.03);disk(face,.17,.07,black,0,.43,.051)}
-         for(let x of [-.585,.585])for(let y of [-.35,.35])disk(face,.034,.032,rim,x,y,.027)
-         box(face,1.32,.84,.11,dark,0,0,-.046,.053);
+         for(let x of [-.585,.585])for(let y of [-.35,.35])screw(face,x,y,.017,.032)
+         box(face,1.332,.862,.206,ink,0,0,-.095,.102);box(face,1.358,.882,.208,gasket,0,0,-.111,.104);
          for(const x of [-.455,.455])for(const y of [.31,.65]){
-           disk(face,.106,.04,rim,x,y-.48,.03);disk(face,.081,.039,led,x,y-.48,.052);disk(face,.038,.012,gold,x,y-.48,.079)
+           lamp(face,x,y-.48,.042,.112)
          }
          optics(face,0,0,.02,.298,0,false);
        }
@@ -116,12 +140,12 @@ export function createStudio(canvas){
        const fork=movable(group(base,.846*sign,-.49,.015,'side pivot'),.46*sign,-.18,0,.08)
        box(fork,.18,.93,.83,white,0,0,0,.086)
        disk(fork,.41,.18,white,0,-.36,0).rotation.set(0,0,Math.PI/2)
-       disk(fork,.137,.195,rim,0,-.36,0).rotation.set(0,0,Math.PI/2)
+       disk(fork,.116,.195,gasket,0,-.36,0).rotation.set(0,0,Math.PI/2)
        disk(fork,.094,.20,white,0,-.36,0).rotation.set(0,0,Math.PI/2)
      }
      const shell=movable(group(head,0,0,0,'gimbal shell'),0,.09,-.19,.23);
      const edgeAngle=k6 ? .62:.79;
-     const shellShape=geometry('open'+edgeAngle,()=>new T.SphereGeometry(.852,46,24,0,Math.PI*2,edgeAngle,Math.PI-edgeAngle));
+     const shellShape=geometry('open'+edgeAngle,()=>new T.SphereGeometry(.852,64,32,0,Math.PI*2,edgeAngle,Math.PI-edgeAngle));
      part(shell,shellShape,k6||id==='D31'?dark:white,0,0,0).rotation.x=Math.PI/2;
      const edge=.852*Math.sin(edgeAngle),edgeZ=.852*Math.cos(edgeAngle);
      ring(shell,edge,.026,rim,0,0,edgeZ)
@@ -137,9 +161,9 @@ export function createStudio(canvas){
      for(let j=-2;j<=2;j++)box(head,.041,.132,.046,dark,j*.091,-.711,.435,.018)
      const radius=id==='K10Q' ? .615:k6 ? .48:.644;
      if(a8){box(bracket,.59,.28,1.32,white,0,.45,.65,.13);for(const x of [-.35,.35])box(head,.057,.38,.016,dark,x,-.48,.7)}
-     if(id==='D8Q'){disk(head,.146,.19,black,0,.43,.78)}
-     if(k6)disk(head,.55,.49,dark,0,0,.618)
-     if(id==='D31')box(head,1.23,1.23,.47,dark,0,0,.56,.19);
+     if(id==='D8Q'){disk(head,.142,.19,ink,0,.42,.78);ring(head,.14,.013,gasket,0,.42,.879)}
+     if(k6){disk(head,.56,.49,dark,0,0,.618);ring(head,.521,.01,black,0,0,.765);ring(head,.487,.012,rim,0,0,.849)}
+     if(id==='D31'){box(head,1.28,1.37,.56,dark,0,-.016,.555,.225);box(head,.67,.234,.052,black,0,-.48,.85,.025)}
      optics(head,0,0,k6 ? .873:.832,radius,id==='D21'||k6||id==='D31'?4:id==='D8Q'?0:(a8||id==='D20')?6:8)
    }
    const board=movable(group(head,0,0,indoor ? .48:.3,'sensor board'),0,0,indoor?1.05:.94,.1)
@@ -147,7 +171,7 @@ export function createStudio(canvas){
    box(board,.42,.42,.068,black,0,0,.04);
    box(board,.28,.28,.045,blue,0,0,.09);
    for(let i=0;i<8;i++)for(const s of [-1,1])box(board,.04,.074,.012,gold,(i-3.5)*.087,s*.338,.035,.003)
-   const chip=movable(group(head,0,0,.01,'processor'),0,-.16,-2.22,.11);
+   const chip=movable(group(head,0,0,.01,'processor'),0,-.18,-2.12,.11);
    box(chip,.72,.7,.055,pcb,0,0,0);box(chip,.42,.42,.08,dark,0,0,.06);
    for(let j=0;j<6;j++)box(chip,.03,.14,.018,gold,(j-2.5)*.09,.245,.05)
    if(id!=='D20'){
@@ -161,10 +185,16 @@ export function createStudio(canvas){
     const cell=movable(group(base,0,.36,0,'battery module'),.18,0,-1.56,.13)
     for(const x of [-.21,0,.21]){disk(cell,.098,.63,pcb,x,0,0,true);disk(cell,.077,.062,gold,x,.314,0,true)}
     const panel=movable(group(root,0,2.03,-.16,'solar array'),0,1.16,-.52)
-    panel.rotation.x=-.97;box(panel,2.54,1.72,.1,white,0,0,0);
-    box(panel,2.46,1.64,.04,black,0,0,.052);
-    for(let i=-2;i<=2;i++)for(let j=-2;j<=2;j++)box(panel,.458,.298,.014,blue,i*.48,j*.314,.079,.005)
-    if(id==='D31'){panel.position.x=-1.25;panel.position.y=1.49;panel.position.z=-.99;panel.rotation.x=-.34;panel.scale.setScalar(.82);moves.find(m=>m[0]===panel)[1].copy(panel.position)}else disk(root,.095,.99,rim,0,1.46,-.48,true)
+    const size=id==='D20'?[2.94,1.84]:id==='D21'?[2.45,1.53]:id==='D8Q'?[2.33,1.62]:[1.87,2.29]
+    panel.rotation.x=id==='D20'?-.88:-.99
+    const [pw,ph]=size
+    box(panel,pw,ph,.105,rim,0,0,0,.047)
+    box(panel,pw-.044,ph-.044,.057,ink,0,0,.036,.024)
+    box(panel,pw-.11,ph-.11,.016,cellMat,0,0,.065,.007)
+    box(panel,.51,.51,.19,white,0,0,-.124,.07)
+    for(let side of [-1,1])box(panel,.061,.29,.25,gasket,.125*side,0,-.26)
+    disk(panel,.091,.414,rim,0,0,-.32).rotation.set(0,0,Math.PI/2)
+    if(id==='D31'){panel.position.x=-1.91;panel.position.y=1.14;panel.position.z=-.68;panel.rotation.x=-.53;panel.scale.setScalar(.87);moves.find(m=>m[0]===panel)[1].copy(panel.position)}else disk(root,.095,.99,rim,0,1.46,-.48,true)
    }
    if(!solar&&!indoor){
      const wire=movable(group(root,0,0,-1,'power lead'),-.71,0,-.34)
@@ -174,7 +204,7 @@ export function createStudio(canvas){
    }
  }
  function solarShift(id){return id.startsWith('D') ? .22:0}
- function draw(state,id){
+ function draw(state,id,hq=false){
   if(id!==model)build(id)
   const {turn,scale,explode,tilt,lift,yaw}=state;
   root.rotation.set(tilt,turn,0);head.rotation.y=yaw;
@@ -183,15 +213,15 @@ export function createStudio(canvas){
     const f=T.MathUtils.clamp((explode-d)/(1-d),0,1);object.position.copy(start).addScaledVector(move,f)
   }
   const w=canvas.clientWidth,h=canvas.clientHeight;if(!w||!h)return;
-  const ratio=Math.min(devicePixelRatio,1.75,1120/Math.max(w,h))
+  const ratio=hq?Math.min(3,1840/Math.max(w,h)):Math.min(1.5,720/Math.max(w,h))
   if(renderer.getPixelRatio()!==ratio||canvas.width!==Math.floor(w*ratio)||canvas.height!==Math.floor(h*ratio)){
     renderer.setPixelRatio(ratio);renderer.setSize(w,h,false)
   }
   const v=(innerWidth>760?1.23:1)*(1+explode*(id==="K5" ? .43:.12))*(id==='K5'?3.55:id.startsWith('D')?5.35:4.85)/scale*Math.max(1,h/w*.89)
   camera.top=v/2;camera.bottom=-v/2;camera.right=v*w/h/2;camera.left=-camera.right;
-  camera.updateProjectionMatrix();renderer.render(scene,camera)
+  camera.updateProjectionMatrix();renderer.render(scene,camera,hq)
  }
- return {draw,dispose(){cache.forEach(g=>g.dispose());[white,rim,dark,black,pcb,gold,blue,led,glint].forEach(m=>m.dispose());renderer.dispose()}}
+ return {draw,modelRoot:()=>root,dispose(){cache.forEach(g=>g.dispose());[white,rim,dark,black,pcb,gold,blue,led,glint,ink,gasket,glassMat,cellMat].forEach(m=>m.dispose());renderer.dispose()}}
 }
 
 
