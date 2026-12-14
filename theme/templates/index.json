@@ -1,0 +1,74 @@
+{
+  "sections": {
+    "show": {
+      "type": "showroom",
+      "blocks": {
+        "cam2": {
+          "type": "camera",
+          "settings": {
+            "handle": "anbiux-3-in-1-uberwachungskamera-aussen-2-4-5ghz-wifi-kamera-outdoor-mit-360-sicht-farb-nachtsicht-smart-tracking-zwei-wege-audio-ip66-tf-cloud-kompatibel",
+            "title": "3-in-1 Outdoor",
+            "zone": "Outdoor",
+            "a": "360° view",
+            "b": "Dual-band Wi-Fi",
+            "c": "Smart tracking",
+            "mark": "360°",
+            "hue": "#5056ef",
+            "mask": "lens2"
+          }
+        },
+        "cam1": {
+          "type": "camera",
+          "settings": {
+            "handle": "anbiux-3k-5mp-outdoor-uberwachungskamera-outdoor-wlan-uberwachungskamera-schwenk-neige-zoomkamera-mit-nachtsicht-zwei-wege-audio-bewegungserkennung-wetterbestandig",
+            "title": "3K Outdoor",
+            "zone": "Outdoor",
+            "a": "5 MP",
+            "b": "Pan, tilt & zoom",
+            "c": "Night vision",
+            "mark": "3K",
+            "hue": "#127596",
+            "mask": "lens1"
+          }
+        },
+        "cam0": {
+          "type": "camera",
+          "settings": {
+            "handle": "anbiux-2k-uberwachungskamera-innen-kamera-uberwachung-innen-mit-farbige-nachtsicht-2-4ghz-wifi-bewegungserkennung-alarm-kabelgebunden-2-wege-audio-indoor-usb-ip66",
+            "title": "2K Indoor",
+            "zone": "Indoor",
+            "a": "2K video",
+            "b": "Two-way audio",
+            "c": "Colour night vision",
+            "mark": "2K",
+            "hue": "#914f87",
+            "mask": "lens0"
+          }
+        },
+        "cam3": {
+          "type": "camera",
+          "settings": {
+            "handle": "anbiux-2k-6mp-dual-lens-ptz-outdoor-security-camera-1",
+            "title": "AQB Dual Lens",
+            "zone": "Outdoor",
+            "a": "2K video",
+            "b": "Pan, tilt & zoom",
+            "c": "Mains powered",
+            "mark": "DUAL",
+            "hue": "#245cbc",
+            "mask": "lens3"
+          }
+        }
+      },
+      "block_order": [
+        "cam2",
+        "cam1",
+        "cam0",
+        "cam3"
+      ]
+    }
+  },
+  "order": [
+    "show"
+  ]
+}

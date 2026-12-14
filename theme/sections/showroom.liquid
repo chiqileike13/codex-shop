@@ -1,0 +1,139 @@
+{% render 'masks' %}
+<section class="stage" aria-label="Featured cameras">
+<h1 class="eyebrow">ANBIUX &nbsp; / &nbsp; Home security cameras</h1>
+{% for block in section.blocks %}
+{% assign s = block.settings %}
+{% assign camera = s.item | default: all_products[s.handle] %}
+{% if camera != blank and camera.title != blank %}
+<article class="slide" data-hue="{{ s.hue }}" {{ block.shopify_attributes }}>
+<div class="mark" aria-hidden="true">{{ s.mark | escape }}</div>
+<a class="figure" href="{{ camera.url }}" aria-label="{{ s.title | escape }}">
+<img width="1000" height="1000" src="{{ camera.featured_image | image_url: width: 1000 }}" alt="{{ s.title | escape }}" {% if s.mask != 'full' and s.mask != blank %}style="clip-path:url(#{{ s.mask }})"{% endif %}>
+</a>
+<div class="caption"><h2>{{ s.title | escape }}</h2>
+<p>{{ s.a | escape }} <b>·</b> {{ s.b | escape }} <b>·</b> {{ s.c | escape }}</p>
+<a class="btn" href="{{ camera.url }}">Explore camera <span>↗</span></a></div>
+</article>
+{% endif %}{% endfor %}
+<div class="controls"><button aria-label="Previous camera" data-step="-1">←</button><output aria-live="polite"></output><button aria-label="Next camera" data-step="1">→</button></div>
+<a class="scroll" href="#cameras">↓ &nbsp; All cameras</a>
+</section>
+<section class="range" id="cameras">
+<div class="row"><h2>{{ section.settings.headline | escape }}</h2>
+<div class="filters">{% for label in (1..3) %}{% assign options = 'All,Outdoor,Indoor' | split: ',' %}<button aria-pressed="{% if forloop.first %}true{% else %}false{% endif %}">{{ options[forloop.index0] }}</button>{% endfor %}</div></div>
+<div class="grid">
+{% for block in section.blocks %}
+{% assign s = block.settings %}
+{% assign camera = s.item | default: all_products[s.handle] %}
+{% if camera != blank and camera.title != blank %}
+<a class="card" href="{{ camera.url }}" data-zone="{{ s.zone | escape }}">
+<div class="photo"><img src="{{ camera.featured_image | image_url: width: 650 }}" width="650" height="650" loading="lazy" alt="{{ s.title | escape }}">{% unless camera.available %}<small>Sold out</small>{% endunless %}</div>
+<h3>{{ s.title | escape }} <span>↗</span></h3><p>{{ s.a | escape }} · {{ s.b | escape }}</p>{{ camera.price | money_with_currency }}</a>
+{% endif %}{% endfor %}
+</div></section>
+<section id="compare" class="range"><h2>Compare cameras.</h2>
+{% for block in section.blocks %}
+{% assign s = block.settings %}
+{% assign camera = s.item | default: all_products[s.handle] %}
+{% if camera != blank and camera.title != blank %}
+<a class="spec" href="{{ camera.url }}"><strong>{{ s.title | escape }}</strong><span>{{ s.zone | escape }}</span><span>{{ s.a | escape }}</span><span>{{ s.b | escape }}</span><span>{{ s.c | escape }}</span><span>↗</span></a>
+{% endif %}{% endfor %}
+</section>
+<section id="help" class="range"><h2>Need a hand?</h2><a class="btn" href="{{ pages.contact.url | default: '/pages/contact' }}">Contact support <span>↗</span></a></section>
+{% schema %}
+{
+  "name": "Camera showroom",
+  "limit": 1,
+  "settings": [
+    {
+      "type": "text",
+      "id": "headline",
+      "label": "Range heading",
+      "default": "Find your camera."
+    }
+  ],
+  "max_blocks": 4,
+  "blocks": [
+    {
+      "name": "Camera",
+      "type": "camera",
+      "settings": [
+        {
+          "type": "product",
+          "id": "item",
+          "label": "Product override",
+          "info": "For a different photo choose Full image below."
+        },
+        {
+          "type": "text",
+          "id": "handle",
+          "label": "Default product handle"
+        },
+        {
+          "type": "text",
+          "id": "title",
+          "label": "Short name"
+        },
+        {
+          "type": "text",
+          "id": "zone",
+          "label": "Placement"
+        },
+        {
+          "type": "text",
+          "id": "a",
+          "label": "Feature 1"
+        },
+        {
+          "type": "text",
+          "id": "b",
+          "label": "Feature 2"
+        },
+        {
+          "type": "text",
+          "id": "c",
+          "label": "Feature 3"
+        },
+        {
+          "type": "text",
+          "id": "mark",
+          "label": "Backdrop text"
+        },
+        {
+          "type": "color",
+          "id": "hue",
+          "label": "Spotlight"
+        },
+        {
+          "type": "select",
+          "id": "mask",
+          "label": "Photo silhouette",
+          "options": [
+            {
+              "value": "full",
+              "label": "Full image"
+            },
+            {
+              "value": "lens0",
+              "label": "Indoor"
+            },
+            {
+              "value": "lens1",
+              "label": "3K"
+            },
+            {
+              "value": "lens2",
+              "label": "3-in-1"
+            },
+            {
+              "value": "lens3",
+              "label": "Dual"
+            }
+          ],
+          "default": "full"
+        }
+      ]
+    }
+  ]
+}
+{% endschema %}
