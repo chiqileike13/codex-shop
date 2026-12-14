@@ -1,0 +1,143 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>ANBIUX / UI Lab</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:14px/1.55 Inter,Arial,"Microsoft YaHei",sans-serif;--bg:#f2f5fa;--card:#fff;--ink:#18233d;--muted:#596984;--line:#dce3ec;--ac:#2454cc;--soft:#e9efff;--green:#087961;font-variant-numeric:tabular-nums}
+body.dark{--bg:#0b101a;--card:#131c2a;--ink:#edf5ff;--muted:#a0b0c7;--line:#293648;--ac:#6de1ff;--soft:#17394b;--green:#6ee0bc}
+body.stock{--bg:#f3f5f1;--ac:#146551;--soft:#dcf3e9;--ink:#162d28;--line:#d9e4de}
+body.report{--bg:#f8f5ed;--ink:#25241e;--ac:#974018;--soft:#f4e5d7;--card:#fffdf8;--line:#e6dece}
+button,select,input{font:inherit;color:inherit;background:var(--card);border:1px solid var(--line);border-radius:8px;padding:9px 13px;min-height:44px;max-width:100%}button,select{cursor:pointer}button:hover,button.on{border-color:var(--ac);color:var(--ac);background:var(--soft)}button.solid{background:var(--ac);color:var(--bg);font-weight:bold}button:disabled{opacity:.55;cursor:wait}button:focus-visible,select:focus-visible{outline:3px solid #e5a034}
+aside{position:fixed;inset:0 auto 0 0;width:226px;background:var(--card);border-right:1px solid var(--line);padding:22px 14px;overflow:auto}
+.brand{display:flex;align-items:center;gap:10px;font-size:19px;font-weight:800;padding:0 10px;letter-spacing:-.5px}.brand i{display:block;width:26px;height:26px;border:6px solid var(--ac);border-radius:50%;box-shadow:inset 0 0 0 3px var(--card);background:var(--ink)}
+aside small{display:block;margin:24px 12px 6px;font-weight:bold;letter-spacing:1px}
+aside button{width:100%;text-align:left;border:0;display:flex;gap:11px;align-items:center;font-size:13px;padding:9px}aside b,small,p{color:var(--muted)}small{font-size:12px}aside b{font:12px monospace}aside em{margin-left:auto;color:var(--green)}
+main{margin-left:226px;padding:0 3.3vw 5vw;max-width:1800px}.row,.tools,header,nav{display:flex;align-items:center;gap:10px;flex-wrap:wrap}.row,header,nav{justify-content:space-between}header{padding:17px 0;border-bottom:1px solid var(--line)}header select{min-height:40px}nav{margin:30px 0 24px}h1,h2,h3,p{margin:0}h1{font-size:clamp(24px,2.1vw,40px);letter-spacing:-.5px}h2{font-size:18px;margin-bottom:16px}h3{font-size:15px}p{margin:6px 0 15px}nav p{margin:5px 0 0}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,230px),1fr));gap:16px}.split{display:grid;grid-template-columns:minmax(0,1.8fr) minmax(250px,1fr);gap:16px}.box,article{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:21px;min-width:0;margin-bottom:16px}article{margin:0}.grid{margin-bottom:16px}strong{font-size:clamp(24px,2.1vw,38px);letter-spacing:-1px;display:block;margin:8px 0}svg{display:block;width:100%;overflow:visible}svg text{fill:var(--muted);font:13px Arial}svg circle:hover{r:7px}.green{color:var(--green)}.bars button{width:100%;border:0;text-align:left;padding:10px 0;margin-bottom:6px}.meter{display:block;background:var(--soft);height:9px;border-radius:10px;overflow:hidden;margin-top:9px}.meter i{display:block;height:100%;border-radius:10px;background:var(--ac)}
+.scroll{overflow:auto}table{width:100%;border-collapse:collapse;white-space:nowrap;text-align:left}td,th{padding:15px 13px;border-bottom:1px solid var(--line)}th{color:var(--muted);font-size:12px}tr:hover{background:var(--soft)}td input{width:85px}details{border-top:1px solid var(--line);padding:14px 0}summary{cursor:pointer;font-weight:bold}.tag{color:var(--ac);padding:5px 9px;background:var(--soft);border-radius:6px;font-size:12px}.report h1,.report strong{font-family:Georgia,serif}.report article{padding:4vw;margin-bottom:18px}.tree button{display:block;width:100%;margin-bottom:8px;text-align:left}.tilemap{display:grid;grid-template-columns:repeat(6,1fr);gap:6px}.tilemap button{padding:0;aspect-ratio:1.12;background:color-mix(in srgb,var(--ac) var(--v),var(--card));color:var(--ink);font-weight:bold}.tilemap .on{outline:2px solid var(--ac)}
+.stage{background:radial-gradient(#35425a 1px,transparent 1.2px) 0 0/18px 18px,#0a1120;overflow:auto;border:1px solid var(--line);border-radius:14px;margin-bottom:16px}
+.board{width:740px;height:388px;position:relative}.board svg{position:absolute;inset:0;pointer-events:none}.node{position:absolute;width:182px;border:1px solid var(--line);border-radius:12px;background:#142138;box-shadow:0 10px 22px #05091280;padding:12px}.node.active{border-color:var(--ac);box-shadow:0 0 18px #54cff92b}.node button{padding:4px;font-size:12px;min-height:36px}.node .handle{font-size:14px;font-weight:bold;background:none;border:0;cursor:move;width:100%;text-align:left;touch-action:none}.ports{display:flex;justify-content:space-between;gap:5px}.ports button{flex:1}.node small{display:block;padding:0 4px 9px}.studio{display:grid;grid-template-columns:minmax(0,1fr) 256px;gap:14px}.studio label{display:block;margin:12px 0;color:var(--muted)}.studio select{display:block;width:100%;margin-top:5px}.log{font:13px/2 monospace;color:#89d5c5;max-height:175px;overflow:auto}.film{min-height:196px;display:flex;align-items:center;justify-content:center;flex-direction:column;overflow:hidden;border-radius:10px;background:radial-gradient(ellipse,#2b4b92,#0c1223);color:white;letter-spacing:4px}.film i{width:110px;height:110px;border:6px solid #8494ad;border-radius:50%;box-shadow:0 10px 40px #000;display:block;margin:12px;background:radial-gradient(circle at 42% 35%,white,transparent 9%),radial-gradient(circle,#070c20 17%,#384baf 21%,#081527 32%,#3089af 44%,#121728 48%,#030617 60%,#596d8b 62%,#050b16 65%)}.film.play i{animation:reveal 3s ease both}@keyframes reveal{from{transform:scale(2.7) rotate(-90deg)}to{transform:scale(1) rotate(0)}}#choice{display:none}#detail{margin-top:12px;color:var(--ac)}.note{margin-top:22px;font-size:12px;color:var(--muted)}.task{margin:12px 0;border-left:3px solid var(--ac);padding:14px;background:var(--bg);border-radius:8px}.task button{margin-top:10px}
+@media(max-width:1150px){.studio{grid-template-columns:1fr}.studio label{display:inline-block;margin-right:10px}.grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:850px){aside{display:none}main{margin:0;padding:0 4vw 30px}#choice{display:block}.split{grid-template-columns:1fr}.grid{gap:10px}.box,article{padding:14px}header{gap:7px}header select{font-size:12px}nav{margin:20px 0}.tools{gap:6px}button,select{padding:8px}h2{font-size:16px}.tilemap{gap:3px}.studio{display:block}}
+@media(max-width:520px){.grid:has(.task){grid-template-columns:1fr}.grid article{padding:11px}strong{font-size:21px}.tools button{font-size:13px}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important}}
+</style></head><body><aside></aside><main><header><select aria-label="选择方案" id="choice"></select><small id="where"></small><div class="tools"><span class="tag">模拟数据</span><select aria-label="筛选标记" id="mark"><option>待筛选</option><option>保留</option><option>备选</option><option>跳过</option></select><button onclick="exportList()">导出选择 ↓</button></div></header><nav><div><h1></h1><p id="intro"></p></div><div class="tools" id="opts"></div></nav><div id="app"></div><div class="note">ANBIUX　/　UI LAB　·　交互样品，数据与执行结果均为模拟，标记仅保存在本机。</div></main>
+<script>
+const names='多指标监控台|自助交叉分析|问题驱动浏览|市场研究报告|巴西区域分布|分层利润表|仓库任务看板|库位与批次|分步出库|SKU 利润测算|成交转化漏斗|单屏经营日报|渠道归因|订单运营|多渠道商品|视频节点画布|参数工作台|端口与调用|执行日志|成片预览'.split('|')
+const groups=['市场分析','利润与仓储','店铺经营','视频工作流']
+const refs='Grafana,Superset,Metabase,Evidence,Kepler.gl,ERPNext,Odoo,InvenTree,OpenBoxes,Grist,PostHog,Umami,Matomo,Vendure,Saleor,ComfyUI,Dify,Langflow,Windmill,React Flow'.split(',')
+const $=q=>document.querySelector(q),num=n=>String(n).padStart(2,'0'),fmt=n=>n.toLocaleString('en-US',{maximumFractionDigits:2}),app=$('#app')
+let marks={};try{marks=JSON.parse(localStorage.getItem('anb-ui-lab')||'{}')}catch{}
+let n,k=0,h=0,range=0,timer,orders=['待发货','待发货','运输中','退款申请'],tasks=[0,0,1,2],fees=[8,11,6,10]
+const products=['3-in-1 Outdoor','3K Outdoor','2K Indoor','AQB Dual Lens'],prices=[53.99,61.99,56.99,61.99],channels=['品牌官网','创作者','自然搜索','付费广告']
+const box=(title,html)=>'<section class="box"><h2>'+title+'</h2>'+html+'</section>',split=(a,b)=>'<div class="split">'+a+b+'</div>',grid=a=>'<div class="grid">'+a.join('')+'</div>',row=(a,b)=>'<div class="row"><span>'+a+'</span><b>'+b+'</b></div>'
+const button=(title,action,on=false)=>'<button class="'+(on?'on':'')+'" onclick="'+action+'">'+title+'</button>',tabs=(list,key='k')=>list.map((v,i)=>button(v,key+'='+i+';render()',i===(key==='k'?k:key==='range'?range:h))).join('')
+const table=(cols,rows)=>'<div class="scroll"><table><thead><tr>'+cols.map(x=>'<th>'+x+'</th>').join('')+'</tr></thead><tbody>'+rows.map(r=>'<tr>'+r.map(x=>'<td>'+x+'</td>').join('')+'</tr>').join('')+'</tbody></table></div>'
+const metric=(label,val,tip)=>'<article><small>'+label+'</small><strong>'+val+'</strong><small class="green">'+tip+'</small></article>'
+function bars(labels,values,unit=''){return '<div class="bars">'+labels.map((x,i)=>'<button onclick="this.parentElement.lastElementChild.textContent=this.innerText.replace(/\\n/g,\' · \')+\'　占比 '+(100*values[i]/values.reduce((a,b)=>a+b,0)).toFixed(1)+'%\'">'+row(x,fmt(values[i])+unit)+'<span class="meter"><i style="width:'+values[i]*100/Math.max(...values)+'%"></i></span></button>').join('')+'<div id="detail">点选一行查看占比</div></div>'}
+function chart(v,col='var(--ac)',unit=''){
+let max=Math.max(...v)*1.15,min=Math.min(...v)*.82,x=i=>66+i*512/(v.length-1),y=a=>205-(a-min)*180/(max-min),pts=v.map((a,i)=>x(i)+','+y(a)).join(' ')
+return '<svg role="img" aria-label="趋势 '+v.join(',')+'" viewBox="0 0 600 245">'+[0,1,2,3,4].map(i=>'<path stroke="var(--line)" stroke-dasharray="4 5" d="M66 '+(25+i*45)+'h512"/><text x="0" y="'+(30+i*45)+'">'+fmt(Math.round(max-i*(max-min)/4))+'</text>').join('')+'<polygon points="66,205 '+pts+' 578,205" fill="'+col+'" opacity=".1"/><polyline fill="none" stroke="'+col+'" stroke-width="3" points="'+pts+'"/>'+v.map((a,i)=>'<circle cx="'+x(i)+'" cy="'+y(a)+'" r="4" fill="'+col+'"><title>第 '+(i+1)+' 期 · '+fmt(a)+unit+'</title></circle>'+(i%Math.ceil(v.length/6)===0?'<text x="'+x(i)+'" y="231">P'+num(i+1)+'</text>':'')).join('')+'</svg>'}
+function sidebar(){
+$('aside').innerHTML='<div class="brand"><i></i>UI Lab</div>'+names.map((x,i)=>(i%5?'':'<small>'+groups[i/5]+'</small>')+button('<b>'+num(i+1)+'</b>'+x+'<em>'+(marks[i+1]==='保留'?'✓':'')+'</em>',"location.hash="+(i+1),i+1===n)).join('')
+}
+function go(){clearTimeout(timer);running=false;pending=-1;statusList.fill('就绪');n=Math.min(20,Math.max(1,parseInt(location.hash.slice(1))||1));k=h=range=0;$('#choice').value=n;$('#mark').value=marks[n]||'待筛选';sidebar();$('aside button.on').scrollIntoView({block:'nearest'});scrollTo(0,0);render()}
+$('#choice').innerHTML=names.map((x,i)=>'<option value="'+(i+1)+'">'+num(i+1)+' '+x+'</option>').join('')
+$('#choice').onchange=e=>location.hash=e.target.value
+$('#mark').onchange=e=>{marks[n]=e.target.value;try{localStorage.setItem('anb-ui-lab',JSON.stringify(marks))}catch{}sidebar()}
+function exportList(){let a=document.createElement('a');a.href=URL.createObjectURL(new Blob(['\ufeff编号,方案,参考,标记\n'+names.map((x,i)=>[num(i+1),x,refs[i],marks[i+1]||'待筛选'].join(',')).join('\n')],{type:'text/csv'}));a.download='ANBIUX-UI.csv';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000)}
+function render(){
+document.body.className=n===1||n>=16?'dark':n===4?'report':n>=6&&n<=10?'stock':''
+$('#where').textContent=groups[Math.floor((n-1)/5)]+'　/　'+num(n)+'　·　'+refs[n-1]
+$('h1').textContent=names[n-1]
+const intro=(msg,tools='')=>{$('#intro').textContent=msg;$('#opts').innerHTML=tools}
+const data=i=>Array.from({length:[7,14,30][range]},(_,j)=>Math.round((55+i*21+j*(i+1)*1.1+Math.sin(j*1.6+i)*17+Math.cos(j*.67)*10)))
+const totals=products.map((_,i)=>data(i).reduce((a,b)=>a+b,0)),sum=totals.reduce((a,b)=>a+b),period=tabs(['7 天','14 天','30 天'],'range')
+const detail=()=>table(['型号','销量','单价 £','销售额 £'],products.map((x,i)=>[x,fmt(totals[i]),prices[i],fmt(totals[i]*prices[i])]))
+if(n===1){
+intro('摄像头品类 · 联动查看需求与供给',period)
+app.innerHTML=grid([metric('累计销量',fmt(sum),'件 / 所选周期'),metric('日均销售',fmt(Math.round(sum/data(0).length)),'件 / 天'),metric('供给总量',fmt(sum+data(0).length*32),'件 / 所选周期')])+split(box('销量趋势 · 件',chart(data(0).map((_,j)=>products.reduce((s,x,i)=>s+data(i)[j],0)))),box('型号贡献',bars(products,totals)))+split(box('均价 · GBP',chart(data(1).map(x=>Math.round(51+x/15)),'#b09afa')),box('到货量 · 件',chart(data(2).map(x=>x*4),'#61d6ab')))
+}else if(n===2){
+intro('按场景和日期交叉筛选',period)
+const ids=[[0,1,2,3],[0,1,3],[2]][k]
+app.innerHTML=box('使用环境','<div class="tools">'+tabs(['全部','室外','室内'])+'</div>')+split(box('累计销量',bars(ids.map(i=>products[i]),ids.map(i=>totals[i]))),box('每日合计',chart(data(0).map((_,j)=>ids.reduce((a,i)=>a+data(i)[j],0)))))+box('交叉表 · 件',table(['型号',...data(0).map((_,i)=>'D'+(i+1))],ids.map(i=>[products[i],...data(i)])))
+}else if(n===3){
+intro('先选问题，再看数据依据')
+let vals=[totals,prices,totals.map((v,i)=>v*prices[i])][k]
+app.innerHTML=box('你想了解什么？','<div class="tools">'+tabs(['哪个型号销量最高？','哪款单价最高？','谁贡献了最多销售额？'])+'</div>')+split(box('答案','<strong>'+products[vals.indexOf(Math.max(...vals))]+'</strong><p>近 7 天 · '+['销量','单价 £','销售额 £'][k]+' '+fmt(Math.max(...vals))+'</p>'),box('四款对照',bars(products,vals)))+box('样本明细',detail())
+}else if(n===4){
+intro('ANBIUX Research　/　产品组合观察',period)
+app.innerHTML='<article><small>FIELD NOTES　 /　 04</small><strong>室外机型贡献了 '+Math.round(100*(sum-totals[2])/sum)+'% 的销量。</strong><p>室外有三款产品，室内仅有一款。比较品类需求时，还需要看单款的平均销量。</p>'+split(chart(data(2)),bars(['室外单款均量','室内单款均量'],[Math.round((sum-totals[2])/3),totals[2]]))+'<small>折线为室内机型销量，单位为件。</small></article><details class="box"><summary>展开原始样本</summary>'+detail()+'</details>'
+}else if(n===5){
+intro('巴西州级方格示意图 · 选择州查看履约表现',tabs(['订单量','准时率'],'h'))
+let states='RR AP AM PA MA CE RN AC RO MT TO PI PB PE AL SE BA MS GO DF MG ES SP RJ PR SC RS'.split(' '),pos=[2,4,7,9,10,11,12,13,14,15,16,17,18,24,30,36,29,20,21,22,28,35,34,41,40,46,52],v=states.map((x,i)=>h?80+i*7%20:125+i*137%745)
+app.innerHTML=split(box('BR　/　州与联邦区','<div class="tilemap">'+states.map((x,i)=>'<button class="'+(k===i?'on':'')+'" style="grid-area:'+Math.ceil(pos[i]/6)+'/'+((pos[i]-1)%6+1)+';--v:'+((v[i]-(h?80:100))/(h?20:800)*43+6)+'%" onclick="k='+i+';render()">'+x+'</button>').join('')+'</div><p>颜色越深，数值越高。位置仅示意。</p>'),box(states[k]+' · 区域明细','<strong>'+v[k]+(h?'%':' 单')+'</strong>'+row('订单量',125+k*137%745)+row('准时率',(80+k*7%20)+'%')+row('配送时长',2+k%5+' 天')+chart(data(k%4))))
+}else if(n===6){
+intro('按项目展开费用构成 · GBP')
+app.innerHTML=grid([metric('营业收入','£42,800','商品 + 运费'),metric('营业成本与费用','£32,100','含仓储与推广'),metric('利润','£10,700','利润率 25%')])+box('利润明细',[['收入',40000,2800,'商品销售','运费收入'],['成本',19000,4500,'采购','仓储及物流'],['费用',5600,3000,'推广','平台佣金']].map(([x,a,b,u,v])=>'<details><summary>'+x+'　£'+fmt(a+b)+'</summary><div class="task">'+row(u,fmt(a))+row(v,fmt(b))+'</div></details>').join(''))
+}else if(n===7){
+intro('点击任务推进状态，所有修改仅在样品内生效',button('重置任务','tasks=[0,0,1,2];render()'))
+app.innerHTML=grid(['待收货','待调拨','待发货','已完成'].map((x,j)=>'<article>'+row(x,tasks.filter(t=>t===j).length)+products.map((a,i)=>tasks[i]===j?'<div class="task"><small>WH-10'+i+'</small><h3>'+a+'</h3>'+((i+1)*16)+' 件<br>'+(j<3?button(['确认收货','完成调拨','确认发货'][j],'tasks['+i+']++;render()'):'已完成')+'</div>':'').join('')+'</article>'))
+}else if(n===8){
+intro('切换库位，查看批次与可用数量')
+app.innerHTML=split(box('批次库存 · '+['A01','A02','B01'][k],table(['SKU','批次','可用','锁定'],products.map((x,i)=>[x,'L-'+(421+k*4+i),30+(i+1)*(k+2)*7,2+i+k]))),box('仓库 / 库位','<div class="tree">'+tabs(['伦敦仓 › A01','伦敦仓 › A02','曼城仓 › B01'])+'</div>'))
+}else if(n===9){
+intro('出库单 #OUT-1086')
+app.innerHTML=box('操作进度','<div class="tools">'+['选货','拣货','复核','发运'].map((x,i)=>'<span class="'+(k>=i?'tag':'')+'">'+num(i+1)+' '+x+'</span>').join('　→　')+'</div><span class="meter"><i style="width:'+k*25+'%"></i></span>')+box(['选择商品','确认库位','核对商品与数量','确认承运信息','模拟发运完成'][k],(k===0?'<div class="tools">'+tabs(products,'h')+'</div>':'<p>'+products[h]+' × 4　·　A0'+(h+1)+'　·　标准配送</p>')+'<br><div class="tools">'+(k>0&&k<4?button('上一步','k--;render()'):'')+button(['下一步','已拣货','确认复核','模拟发运','重新开始'][k],'k=(k+1)%5;render()')+'</div>')
+}else if(n===10){
+intro('修改单件广告费，实时重算毛利 · GBP',button('恢复默认','fees=[8,11,6,10];render()'))
+app.innerHTML=box('单位经济模型',table(['型号','售价','采购','运费','佣金','广告费 £','单件毛利','毛利率'],products.map((x,i)=>[x,prices[i],20+i,5,6,'<input aria-label="'+x+' 广告费" type="number" step=".1" min="0" value="'+fees[i]+'" oninput="recalc('+i+',this)">','<b id="m'+i+'"></b>','<b id="r'+i+'"></b>'])))+box('计算口径','毛利 = 售价 − 采购 − 运费 − 佣金 − 广告费')
+fees.forEach((_,i)=>recalc(i))
+}else if(n===11){
+intro('点选阶段查看流失人数',period)
+const flow=['视频曝光','访问店铺','查看详情','加入购物车','下单'],v=[45000,12760,9150,3260,1680].map(x=>x*[1,2,4][range])
+app.innerHTML=split(box('成交路径',flow.map((x,i)=>'<button style="width:100%;margin-bottom:8px" class="'+(k===i?'on':'')+'" onclick="k='+i+';render()">'+row(x,fmt(v[i]))+'<span class="meter" style="height:22px"><i style="margin:auto;width:'+v[i]*100/v[0]+'%"></i></span></button>').join('')),box(flow[k],'<strong>'+(100*v[k]/v[Math.max(0,k-1)]).toFixed(1)+'%</strong><p>相对上一步转化率</p>'+row('流失人数',fmt(v[Math.max(0,k-1)]-v[k]))+row('总转化率','3.73%')))
+}else if(n===12){
+intro('英国站 · 经营概览',period)
+app.innerHTML=grid([metric('销售额','£'+fmt(totals.reduce((a,v,i)=>a+v*prices[i],0)),'GBP'),metric('售出件数',fmt(sum),'全渠道'),metric('访客',fmt(sum*18),'独立访客')])+split(box('日销量',chart(data(0).map((_,j)=>products.reduce((a,x,i)=>a+data(i)[j],0)))),box('访客来源',bars(channels,[6,3,5,4].map(x=>x*sum))))+box('商品销售明细',detail())
+}else if(n===13){
+intro('按渠道比较成交贡献',period)
+let v=[610,418,835,320].map(x=>x*[1,2,4][range])
+app.innerHTML=box('来源','<div class="tools">'+tabs(channels)+'</div>')+split(box('订单分布',bars(channels,v)),box(channels[k],'<strong>'+v[k]+' 单</strong>'+row('订单占比',(v[k]*100/v.reduce((a,b)=>a+b)).toFixed(1)+'%')+row('获客成本','£'+[2,7,1,12][k])))
+}else if(n===14){
+intro('点击订单编号查看详情，操作仅用于演示')
+app.innerHTML=split(box('订单列表',table(['订单号','商品','状态'],orders.map((x,i)=>[button('#UK-108'+i,'k='+i+';render()',k===i),products[i],x]))),box('订单 #UK-108'+k,'<strong>£'+prices[k]+'</strong><p>'+products[k]+' · '+orders[k]+'</p>'+(['待发货','退款申请'].includes(orders[k])?button(orders[k]==='待发货'?'模拟发货':'模拟退款','orders[k]=k===3?\'已退款\':\'运输中\';render()'):'状态已更新')))
+}else if(n===15){
+intro('切换渠道查看商品、订单和库存',tabs(['英国站','德国站','巴西站']))
+app.innerHTML=box('渠道商品','<div class="tools">'+tabs(['商品','订单','库存'],'h')+'</div>'+table(['型号','渠道编码',['价格','订单数','可用库存'][h]],products.map((x,i)=>[x,['UK','DE','BR'][k]+'-0'+i,[['£','€','R$'][k]+fmt(prices[i]*[1,1.2,7][k]),78+i*21+k*16,90-i*7+k*35][h]])))
+}else studio(intro)
+}
+function recalc(i,input){if(input)fees[i]=Math.max(0,+input.value||0);let m=prices[i]-31-i-fees[i];$('#m'+i).textContent=m.toFixed(2);$('#r'+i).textContent=(100*m/prices[i]).toFixed(1)+'%'}
+const labels=['分镜','镜头渲染','画面增强','导出预览'],types=['文本','图像','图像','视频'],settings=[0,0,0,0],choices=[['镜头特写','远景展示'],['冷蓝','紫色','青绿'],['标准','高对比'],['横版 16:9','竖版 9:16']]
+let pos=[[28,38],[274,38],[274,226],[519,226]],links=[true,true,true],pending=-1,logs=[],statusList=['就绪','就绪','就绪','就绪'],running=false
+function studio(intro){
+intro(['拖动节点标题调整位置，点击端口断开或重新连接。','选择节点，在参数区切换镜头、色彩和画幅。','点击输出端口，再点击下一节点的输入端口。','可模拟一次失败，再从中断处继续。','使用整图试跑查看本地 CSS 动画。'][n-16],button('恢复布局','resetBoard()')+'<button class="solid" onclick="runFlow(0,true)">▷ 整图试跑</button>')
+app.innerHTML='<div class="studio"><div class="stage"><div class="board"><svg viewBox="0 0 740 388"></svg>'+labels.map((x,i)=>'<div class="node" style="left:'+pos[i][0]+'px;top:'+pos[i][1]+'px"><button class="handle" onclick="pick('+i+')">'+num(i+1)+'　'+x+'</button><small id="state'+i+'">'+statusList[i]+'</small><div class="ports">'+(i?button('○ '+types[i-1],'port('+i+',false)'):'')+(i<3?button(types[i]+' ●','port('+i+',true)'):button('预览 ↗','play()'))+'</div></div>').join('')+'</div></div><section class="box" id="params"></section></div><div class="split">'+box(n===18?'端口校验与请求示例':'执行记录','<div id="request"></div><div aria-live="polite" class="log"></div><div class="tools">'+button('清空日志','logs=[];showLog()')+(n===19?button('模拟失败','runFlow(0,true,true)')+button('从失败处重试','retry()'):'')+'</div>')+box('本地预览 · CSS','<div class="film"><i></i>ANBIUX</div><br>'+button('播放预览','play()'))+'</div>'
+document.querySelectorAll('.handle').forEach((b,i)=>{
+b.onpointerdown=e=>{if(running)return;b.setPointerCapture(e.pointerId);let [x,y]=pos[i],u=e.clientX,v=e.clientY;b.onpointermove=a=>{pos[i]=[Math.min(555,Math.max(0,x+a.clientX-u)),Math.min(263,Math.max(0,y+a.clientY-v))];b.parentNode.style.left=pos[i][0]+'px';b.parentNode.style.top=pos[i][1]+'px';lines()};b.onlostpointercapture=()=>b.onpointermove=null}
+})
+pick(n===17?1:n===18?2:n===20?3:0);lines();showLog();film()
+}
+function lines(){$('.board svg').innerHTML=links.map((enabled,i)=>{let [x,y]=pos[i],[a,b]=pos[i+1];x+=182;y+=92;b+=92;return enabled?'<path d="M'+x+' '+y+' C'+(x+79)+' '+y+' '+(a-79)+' '+b+' '+a+' '+b+'" fill="none" stroke="'+(statusList[i]==='完成'?'#67edbb':'#61acfc')+'" stroke-width="2.5"/>':''}).join('')}
+function pick(i){k=i;document.querySelectorAll('.node').forEach((node,j)=>node.classList.toggle('active',i===j))
+$('#params').innerHTML='<small>NODE　/　'+num(i+1)+'</small><h2>'+labels[i]+'</h2><label>配置<select onchange="settings[k]=this.selectedIndex;pick(k);film()">'+choices[i].map((x,j)=>'<option '+(settings[i]===j?'selected':'')+'>'+x+'</option>').join('')+'</select></label><p>输入　'+(types[i-1]||'起点')+'<br>输出　'+types[i]+'</p>'+button('单节点试跑','runFlow(k,false)')+'<p>本机模拟，无网络请求。</p>'
+$('#request').textContent=n===18?'POST /demo/nodes/'+i+'　'+JSON.stringify({input:types[i-1]||null,output:types[i],preset:choices[i][settings[i]]}):''
+}
+function port(i,out){if(running)return;if(out){pending=i;record(labels[i]+' 已选中，请点击下一节点的输入端口');return}
+if(pending===-1){links[i-1]=false;record('已断开 '+labels[i]+' 的输入')}
+else if(pending===i-1){links[pending]=true;record(types[pending]+' 连接完成')}
+else record('端口不匹配，仅支持相邻步骤按顺序连接')
+pending=-1;lines()}
+function showLog(){$('.log').innerText=logs.join('\n')||'等待试跑…';$('.log').scrollTop=$('.log').scrollHeight}
+function record(x){logs.push(new Date().toLocaleTimeString()+'  '+x);showLog()}
+function runFlow(i,all,fail=false){
+if(running)return;if(all&&links.includes(false)){record('有输入未连接，请先恢复连线');return}
+running=true;let j=i
+if(all)for(let m=i;m<4;m++){statusList[m]='等待';$('#state'+m).textContent='等待'}
+function step(){pick(j);$('#state'+j).textContent='执行中…';record('模拟 '+labels[j]+' / '+choices[j][settings[j]])
+timer=setTimeout(()=>{let err=fail&&j===2;statusList[j]=err?'失败':'完成';$('#state'+j).textContent=statusList[j];record(err?'模拟超时，可重试':labels[j]+' 完成');lines()
+if(!err&&all&&j<3){j++;step()}else{running=false;if(j===3)play()}},450)}
+step()}
+function retry(){let i=statusList.indexOf('失败');if(i>=0)runFlow(i,true);else record('没有失败节点')}
+function film(){let el=$('.film');el.style.filter='hue-rotate('+[0,56,-50][settings[1]]+'deg) contrast('+(settings[2]?1.35:1)+')';el.style.width=settings[3]?'128px':'100%';el.style.margin='auto';el.style.aspectRatio=settings[3]?'9/16':'16/9';el.firstChild.style.width=el.firstChild.style.height=settings[0]?'64px':'104px'}
+function play(){film();let el=$('.film');el.classList.remove('play');void el.offsetWidth;el.classList.add('play');el.scrollIntoView({block:'nearest'})}
+function resetBoard(){clearTimeout(timer);running=false;pending=-1;links.fill(true);statusList.fill('就绪');pos=[[28,38],[274,38],[274,226],[519,226]];render()}
+window.onhashchange=go;go()
+</script></body></html>
