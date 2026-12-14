@@ -11,9 +11,9 @@
    <p class="phrase"></p>
    <div class="actions"><a class="primary action-buy" href="#models" data-t="details"></a><button class="breakdown" data-t="disassemble"></button><a href="#optics" data-t="opticLink"></a></div>
   </div>
-  <div class="manual-view"><button class="spin-reset" data-t="rotateHint"></button></div>
+  <div class="manual-view"><select class="model-select" aria-label="Camera model"></select><button class="spin-reset" data-t="rotateHint"></button></div>
   <div class="note" data-t="concept"></div>
-  <div class="motion-steps"><i></i>
+  <div class="motion-steps"><i></i><input class="scrub-model" aria-label="3D" type="range" value="0" min="0" max="1000">
   {% assign stages = 'overview,close,inside,assembly,scene' | split: ',' %}
   {% for st in stages %}<button data-t="{{ st }}"></button>{% endfor %}
   </div>

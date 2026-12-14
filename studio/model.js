@@ -81,7 +81,7 @@ export function createStudio(canvas){
      for(const x of [-.51,.51])for(const y of [-.43,.43])disk(bracket,.055,.056,rim,x,y,.099);
      if(a8){ball(base,1,.91,1,white,0,.21,0);disk(base,1,.39,white,0,.07,0,true)}
      else{
-       disk(base,.985,1.15,white,0,.42,0,true);const lid=movable(group(base,0,1.045,0,'top cap'),0,.43,0,.04)
+       disk(base,.985,1.15,white,0,.42,0,true);ring(base,.976,.012,rim,0,.918,0).rotation.x=Math.PI/2;const lid=movable(group(base,0,1.045,0,'top cap'),0,.43,0,.04)
        disk(lid,.83,.14,white,0,0,0,true);disk(lid,.76,.04,rim,0,-.078,0,true)
        for(let x of [-.51,.51])for(let z of [-.32,.32])disk(lid,.033,.05,dark,x,.063,z,true)
        disk(base,.991,.055,rim,0,-.15,0,true);
@@ -119,7 +119,21 @@ export function createStudio(canvas){
        disk(fork,.137,.195,rim,0,-.36,0).rotation.set(0,0,Math.PI/2)
        disk(fork,.094,.20,white,0,-.36,0).rotation.set(0,0,Math.PI/2)
      }
-     ball(head,.848,.86,.862,k6||id==='D31'?dark:white,0,0,0);
+     const shell=movable(group(head,0,0,0,'gimbal shell'),0,.09,-.19,.23);
+     const edgeAngle=k6 ? .62:.79;
+     const shellShape=geometry('open'+edgeAngle,()=>new T.SphereGeometry(.852,46,24,0,Math.PI*2,edgeAngle,Math.PI-edgeAngle));
+     part(shell,shellShape,k6||id==='D31'?dark:white,0,0,0).rotation.x=Math.PI/2;
+     const edge=.852*Math.sin(edgeAngle),edgeZ=.852*Math.cos(edgeAngle);
+     ring(shell,edge,.026,rim,0,0,edgeZ)
+     disk(shell,edge*.985,.04,black,0,0,edgeZ-.043);
+     ring(shell,edge*.78,.052,dark,0,0,edgeZ-.013)
+     const seal=movable(group(head,0,0,edgeZ+.06,'retainer'),0,0,.32,.19)
+     disk(seal,edge+.014,.136,k6?dark:white,0,0,0)
+     disk(seal,.49,.14,dark,0,0,.08);
+     ring(seal,.461,.024,rim,0,0,.16);
+     for(let a=0;a<4;a++){const x=Math.cos(a*Math.PI*.5)*.525,y=Math.sin(a*Math.PI*.5)*.525;
+       if(!k6)disk(seal,.032,.024,dark,x,y,.078)}
+
      for(let j=-2;j<=2;j++)box(head,.041,.132,.046,dark,j*.091,-.711,.435,.018)
      const radius=id==='K10Q' ? .615:k6 ? .48:.644;
      if(a8){box(bracket,.59,.28,1.32,white,0,.45,.65,.13);for(const x of [-.35,.35])box(head,.057,.38,.016,dark,x,-.48,.7)}
@@ -133,13 +147,13 @@ export function createStudio(canvas){
    box(board,.42,.42,.068,black,0,0,.04);
    box(board,.28,.28,.045,blue,0,0,.09);
    for(let i=0;i<8;i++)for(const s of [-1,1])box(board,.04,.074,.012,gold,(i-3.5)*.087,s*.338,.035,.003)
-   const chip=movable(group(head,0,0,.01,'processor'),0,-.16,-1.97,.11);
+   const chip=movable(group(head,0,0,.01,'processor'),0,-.16,-2.22,.11);
    box(chip,.72,.7,.055,pcb,0,0,0);box(chip,.42,.42,.08,dark,0,0,.06);
    for(let j=0;j<6;j++)box(chip,.03,.14,.018,gold,(j-2.5)*.09,.245,.05)
    if(id!=='D20'){
     const sd=movable(group(head,.04,-.4,-.13,'memory slot'),1.12,-.64,.1,.1)
     box(sd,.46,.09,.4,rim,0,0,0);box(sd,.38,.05,.12,black,0,.005,.18)
-    const card=movable(group(sd,0,0,0,'microSD'),0,0,.58)
+    const card=movable(group(sd,0,0,0,'microSD'),0,0,.81)
     box(card,.315,.04,.398,dark,0,0,.11);
     for(let j=0;j<6;j++)box(card,.029,.012,.13,gold,(j-2.5)*.044,.024,.085)
    }
@@ -169,7 +183,7 @@ export function createStudio(canvas){
     const f=T.MathUtils.clamp((explode-d)/(1-d),0,1);object.position.copy(start).addScaledVector(move,f)
   }
   const w=canvas.clientWidth,h=canvas.clientHeight;if(!w||!h)return;
-  const ratio=Math.min(devicePixelRatio,1.6,950/Math.max(w,h))
+  const ratio=Math.min(devicePixelRatio,1.75,1120/Math.max(w,h))
   if(renderer.getPixelRatio()!==ratio||canvas.width!==Math.floor(w*ratio)||canvas.height!==Math.floor(h*ratio)){
     renderer.setPixelRatio(ratio);renderer.setSize(w,h,false)
   }

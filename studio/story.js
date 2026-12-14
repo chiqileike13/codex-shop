@@ -40,7 +40,7 @@ function mount(scope){
  }
  function render(){
   frame=0;const t=state.p||0;
-  const next=t<.145?0:t<.365?1:t<.665?2:t<.873?3:4;
+  const scrub=$('.scrub-model');if(scrub!==document.activeElement)scrub.value=Math.round(t*1000);const next=t<.145?0:t<.365?1:t<.665?2:t<.873?3:4;
   if(part!==next){part=next;describe()}
   track.style.transform='scaleX('+t+')';
   if(studio)studio.draw({...state,turn:state.turn+spin},card.dataset.id);
@@ -73,7 +73,7 @@ function mount(scope){
    else {tl.progress(stops[index]);render()}
  }
  function activate(c){
-  card=c;part=-1;spin=0;
+  card=c;$('.model-select').value=c.dataset.id;part=-1;spin=0;
   if(trigger){if(lenis)lenis.scrollTo(trigger.start,{immediate:true});else scrollTo({top:trigger.start,behavior:'instant'})}
   else area.scrollIntoView({behavior:'instant'});
   timeline();ScrollTrigger.refresh();lenis?.resize();requestAnimationFrame(()=>go(2));
@@ -87,6 +87,16 @@ function mount(scope){
  canvas.onkeydown=e=>{if(e.key==='ArrowRight'||e.key==='ArrowLeft'){e.preventDefault();spin+=e.key==='ArrowRight' ? .24:-.24;schedule()}};
  $('.spin-reset').onclick=()=>{spin=0;schedule()};
  $('.breakdown').onclick=()=>go(2);
+ const seek=$('.scrub-model');
+ seek.oninput=()=>{
+   const t=Number(seek.value)/1000;
+   if(trigger){const y=trigger.start+(trigger.end-trigger.start)*t;
+     if(lenis)lenis.scrollTo(y,{immediate:true});else scrollTo({top:y,behavior:'instant'});
+     ScrollTrigger.update();trigger.getTween()?.progress(1)
+   }
+   tl.progress(t);render()
+ };
+ seek.onchange=()=>seek.blur();
  timeline();
  steps.forEach((btn,i)=>btn.onclick=()=>go(i));
  cards.forEach(c=>c.querySelectorAll('button').forEach(b=>b.onclick=()=>activate(c)))
@@ -95,6 +105,9 @@ function mount(scope){
   cards.forEach(c=>c.hidden=!(b.dataset.filter==='all'||b.dataset.filter===c.dataset.mode||b.dataset.filter==='outdoor'&&c.dataset.mode==='solar'));
   ScrollTrigger.refresh();lenis?.resize()
  })
+ const picker=$('.model-select');
+ cards.forEach(c=>picker.add(new Option(c.dataset.id,c.dataset.id)))
+ picker.onchange=()=>activate(cards[picker.selectedIndex]);
  const range=$('.house input'),places=all('.places button'),pins=all('.pin'),matches=all('.match');
  if(range)range.oninput=()=>$('.house').style.setProperty('--divide',range.value+'%');
  function pick(j){matches.forEach((m,i)=>{m.hidden=i!==j;places[i].setAttribute('aria-pressed',String(i===j));pins[i].setAttribute('aria-pressed',String(i===j))})}
