@@ -84,7 +84,7 @@ export function software(canvas){
    let v=stores.get(g)
    if(!v){v=new Float32Array(xyz.length*2);stores.set(g,v)}
    const material=obj.material.name,tex=environment(material)
-   const shell=material==='ABS',windowGlass=material==='graphite';const mark=obj.name==='GEO-wordmark';const lens=material==='optical',cell=material==='cell'
+   const shell=material==='ABS',windowGlass=material==='graphite';const call=obj.name==='GEO-call-label',mark=call||obj.name==='GEO-wordmark';const lens=material==='optical',cell=material==='cell'
    for(let i=0,k=0;i<xyz.length;i+=3,k+=6){
      let x=xyz[i],y=xyz[i+1],z=xyz[i+2]
      v[k]=W/2+(x*M[0]+y*M[4]+z*M[8]+M[12])*unit
@@ -128,8 +128,8 @@ export function software(canvas){
            const U=t*xyz[A/2]+u*xyz[B/2]+w*xyz[C/2],V=t*xyz[A/2+1]+u*xyz[B/2+1]+w*xyz[C/2+1]
            if(mark){
              const Z=t*xyz[A/2+2]+u*xyz[B/2+2]+w*xyz[C/2+2]
-             if(Z>.8&&Math.abs(U)<.399&&Math.abs(V)<.079){
-               const ix=(160+U*400)|0,iy=(32-V*400)|0
+             const row=V-(call?.182:0),zoom=call?465:343;if(Z>.8&&Math.abs(U)<159/zoom&&Math.abs(row)<31/zoom){
+               const ix=(160+U*zoom)|0,iy=(32-row*zoom)|0
                if(logo[4*(ix+iy*320)+3]>95)value=0xff81776f
              }
            }else if(cell){
@@ -199,3 +199,4 @@ export function software(canvas){
    }else ctx.putImageData(buffer,0,0)
  },dispose(){buffer=depth=null}}
 }
+

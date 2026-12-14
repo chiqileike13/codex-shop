@@ -25,6 +25,15 @@ export function createStudio(canvas){
  function box(p,w,h,d,m,x,y,z,r=.04){
   return part(p,geometry([w,h,d,r].join(),()=>new RoundedBoxGeometry(w,h,d,w>.5?3:1,r)),m,x,y,z)
  }
+ function panelFace(p,w,h,r,d,m,x,y,z){
+   const g=geometry('profile'+[w,h,r,d],()=>{
+    const path=new T.Shape(),a=w/2-r,b=h/2-r
+    path.absarc(a,-b,r,-Math.PI/2,0);path.absarc(a,b,r,0,Math.PI/2)
+    path.absarc(-a,b,r,Math.PI/2,Math.PI);path.absarc(-a,-b,r,Math.PI,Math.PI*1.5);path.closePath()
+    return new T.ExtrudeGeometry(path,{depth:d,curveSegments:14,bevelSegments:3,bevelSize:.008,bevelThickness:.008})
+   })
+   return part(p,g,m,x,y,z-d)
+ }
  function ball(p,w,h,d,m,x,y,z){const b=part(p,geometry('ball',()=>new T.SphereGeometry(1,72,46)),m,x,y,z);b.scale.set(w,h,d);return b}
  function disk(p,r,h,m,x,y,z,vertical=false){
    const obj=part(p,geometry('d'+r+':'+h,()=>{
@@ -51,7 +60,7 @@ export function createStudio(canvas){
   const isK10=main&&model==='K10Q', lightPlate=isK10||main&&['A8','A13','A22QQ'].includes(model);
   const carrier=part(face,geometry('ringCarrier',()=>new T.RingGeometry(.43,.99,72)),lightPlate?white:dark,0,0,.046)
   const cover=movable(group(base,0,0,.01,'lens seal'),0,0,travel(main?1.47:.46),.115)
-  ring(cover,.474,.033,rim,0,0,.027);ring(cover,.415,.031,black,0,0,.021);
+  ring(cover,.474,.033,dark,0,0,.027);ring(cover,.415,.031,black,0,0,.021);
   ring(face,.969,.033,lightPlate?white:dark,0,0,0);ring(face,.961,.016,lightPlate?white:dark,0,0,.056)
   if(main&&(model==='A8'||model==='A13'))for(let side of [-1,1])ball(face,.206,.665,.062,ink,.65*side,model==='A8'?0:-.13,.061).rotation.z=-side*(model==='A8'?0:.17)
   if(isK10){
@@ -127,7 +136,7 @@ export function createStudio(canvas){
     disk(g,.049,.012,gasket,sign*.028,.004,0).rotation.z=Math.PI/2
     disk(g,.037,.014,white,sign*.031,.004,0).rotation.z=Math.PI/2
    }
-   disk(g,.069,h,white,0,h/2,0,true);ball(g,.069,.074,.069,white,0,h,0)
+   if(x<.9)box(g,.31,.155,.154,white,-sign*.106,.036,0,.054);disk(g,.069,h,white,0,h/2,0,true);ball(g,.069,.074,.069,white,0,h,0)
    disk(g,.088,.217,white,0,.11,0,true);disk(g,.076,.023,gasket,0,.231,0,true);disk(g,.08,.045,white,0,.254,0,true)
  }
  function build(id){
@@ -138,20 +147,20 @@ export function createStudio(canvas){
    if(indoor){
      disk(base,.97,1.11,white,0,.403,0,true);ball(base,.97,.91,.97,white,0,.905,0)
      const foot=movable(group(root,0,-.60,0,'call button pedestal'),0,-.78,0,.12)
-     disk(foot,.986,.82,white,0,0,0,true).name='GEO-wordmark'
+     disk(foot,.986,.82,white,0,0,0,true).name='GEO-call-label'
      disk(foot,.962,.068,dark,0,.425,0,true);disk(foot,.948,.045,gasket,0,-.415,0,true)
-     box(foot,.194,.326,.077,gasket,0,-.17,.965,.038)
-     box(foot,.168,.302,.08,white,0,-.17,.974,.04)
+     box(foot,.194,.302,.077,gasket,0,-.17,.965,.038)
+     box(foot,.168,.28,.08,white,0,-.17,.974,.04)
      box(foot,.035,.117,.012,gasket,0,-.17,1.014,.006).rotation.z=.61
      head.position.y=.802;moves.find(m=>m[0]===head)[1].y=.802
-     box(head,1.262,1.544,.865,white,0,-.015,.497,.425)
-     box(head,1.179,1.47,.793,ink,0,0,.56,.39)
-     disk(head,.55,.13,black,0,.092,.928)
-     optics(head,0,.095,1.001,.513,2)
+     panelFace(head,1.254,1.572,.609,.466,white,0,-.047,1.001)
+     panelFace(head,1.153,1.466,.567,.092,ink,0,-.049,1.014)
+     disk(head,.544,.056,black,0,.101,1.036)
+     optics(head,0,.101,1.061,.51,2)
    }else{
      const bracket=movable(group(root,0,.31,-1.32,'wall plate'),0,.37,-1.12,.06);
      box(bracket,1.35,1.29,.18,white,0,0,0,.085)
-     if(a8||id==='A9Q'){bracket.position.z=-1.76;moves.find(m=>m[0]===bracket)[1].z=-1.76;box(bracket,.67,.65,1.38,white,0,.36,.72,.199)}
+     if(a8||id==='A9Q'){bracket.position.z=-2.04;moves.find(m=>m[0]===bracket)[1].z=-2.04;box(bracket,.67,.65,1.65,white,0,.36,.615,.199)}
      if(id==='K10Q'||id==='K3')for(const x of [-.51,.51])for(const y of [-.43,.43])box(bracket,.102,.229,.017,gasket,x,y,.094,.008)
 
      box(bracket,.64,.49,.87,white,0,0,.46,.11);
@@ -169,7 +178,7 @@ export function createStudio(canvas){
        disk(base,.962,.042,gasket,0,-.15,0,true);disk(base,.941,.041,white,0,-.184,0,true);
      }
      if(!k6){
-       for(let sign of [-1,1])antenna(sign,a8?.59:1.01,.25,a8?-1.53:-.34,a8?2.16:id==='D31'?1.94:solar?1.42:id==='A9Q'?2.06:id==='K3'?2.09:1.83)
+       for(let sign of [-1,1])antenna(sign,a8?.59:1.01,.25,a8?-1.82:-.34,a8?2.16:id==='D31'?1.94:id==='D8Q'?1.81:solar?1.42:id==='A9Q'?2.06:id==='K3'?2.09:1.83)
      }
      if(dual){
        if(triple){
@@ -182,8 +191,8 @@ export function createStudio(canvas){
            for(let j of [-1,1])lamp(g,-sign*.243,j*.132,.137,.124)
          }
        }else if(k6){
-         disk(base,1.012,.839,dark,0,.441,0,true);
-         for(let x of [-.59,.59]){disk(base,.194,.08,rim,x,.46,.843);ring(base,.152,.047,led,x,.46,.892);box(base,.39,.09,.06,dark,x,.46,.918)}
+         disk(base,1.012,.839,dark,0,.441,0,true);disk(base,1.04,.194,white,0,.954,0,true);
+         for(let x of [-.59,.59]){disk(base,.194,.08,rim,x,.46,.843);ring(base,.152,.052,white,x,.46,.892);box(base,.39,.09,.06,dark,x,.46,.918)}
          optics(base,0,.47,1,.35,0,false)
        }else if(id==='D8Q'){
          const pod=movable(group(base,0,1.47,.81,'aux camera pod'),0,.36,.43)
@@ -208,10 +217,10 @@ if(angled){face.position.z=1.21;moves[moves.length-1][1].z=1.21}
        }
      }
      for(let sign of [-1,1]){
-       const fork=movable(group(base,.835*sign,-.633,.015,'side pivot'),.46*sign,-.18,0,.08)
-       box(fork,.254,1.115,1.008,white,0,0,0,.126)
-       disk(fork,.502,.25,white,0,-.43,0).rotation.set(0,0,Math.PI/2)
-       disk(fork,.124,.166,gasket,0,-.43,0).rotation.set(0,0,Math.PI/2)
+       const fork=movable(group(base,.813*sign,-.634,.016,'side pivot'),.46*sign,-.18,0,.08)
+       panelFace(fork,1.014,1.471,.483,.258,white,sign*.134,-.147,0).rotation.y=-sign*Math.PI/2
+       box(fork,.264,.943,1.02,white,0,.031,0,.127)
+       disk(fork,.139,.134,gasket,0,-.424,0).rotation.z=Math.PI/2
      }
      const shell=movable(group(head,0,0,0,'gimbal shell'),0,.09,-.19,.23);
      const edgeAngle=k6 ? .62:.79;
@@ -276,7 +285,7 @@ if(angled){face.position.z=1.21;moves[moves.length-1][1].z=1.21}
     for(const x of [-.21,0,.21]){disk(cell,.098,.63,pcb,x,0,0,true);disk(cell,.077,.062,gold,x,.314,0,true)}
     const panel=movable(group(root,0,2.239,-.38,'solar array'),0,1.16,-.52)
     const size=id==='D20'?[3.37,1.93]:id==='D21'?[2.92,1.63]:id==='D8Q'?[2.49,2.16]:[1.816,2.867]
-    panel.rotation.x=id==='D20'?-.79:id==='D8Q'?-.35:-.77
+    panel.rotation.x=id==='D20'?-.79:id==='D8Q'?-.35:-.85
     const [pw,ph]=size
     box(panel,pw,ph,.105,rim,0,0,0,.047)
     box(panel,pw-.044,ph-.044,.057,ink,0,0,.036,.024)
@@ -284,8 +293,8 @@ if(angled){face.position.z=1.21;moves[moves.length-1][1].z=1.21}
     box(panel,.51,.51,.19,white,0,0,-.124,.07)
     for(let side of [-1,1])box(panel,.061,.29,.25,gasket,.125*side,0,-.26)
     disk(panel,.091,.414,rim,0,0,-.32).rotation.set(0,0,Math.PI/2)
-    if(id==='D31'){panel.position.x=-2.112;panel.position.y=1.265;panel.position.z=-.43;panel.rotation.x=-.354;panel.rotation.y=.22;box(root,2.02,.112,.112,white,-1.036,.63,-1.066);moves.find(m=>m[0]===panel)[1].copy(panel.position)}else if(id==='D8Q'){
-      panel.position.set(1.762,1.161,-1.319);panel.rotation.y=-.18
+    if(id==='D31'){panel.position.x=-1.98;panel.position.y=1.265;panel.position.z=-.43;panel.rotation.x=-.354;panel.rotation.y=.22;box(root,2.02,.112,.112,white,-1.036,.63,-1.066);moves.find(m=>m[0]===panel)[1].copy(panel.position)}else if(id==='D8Q'){
+      panel.position.set(1.268,1.082,-1.366);panel.rotation.y=.31
       moves.find(m=>m[0]===panel)[1].copy(panel.position)
       box(root,1.65,.115,.136,white,.853,.91,-1.43)
     }else disk(root,.095,1.26,white,0,1.51,-.48,true)
@@ -302,7 +311,9 @@ if(angled){face.position.z=1.21;moves[moves.length-1][1].z=1.21}
   if(id!==model)build(id)
   const {turn,scale,explode,tilt,lift,yaw}=state;
   root.rotation.set(tilt,turn,0);head.rotation.y=yaw;
-  root.position.y=lift-(solarShift(id)*explode)-(id==='K5' ? .46:id==='D31'||id==='D8Q'?.36:id.startsWith('D')?.56:.105)
+  // Centre the projected bounds of the side-mounted photovoltaic arrays.
+  root.position.x=(id==='D8Q'?-.53:id==='D31'?.77:0)*Math.cos(turn)*(1-explode)
+  root.position.y=lift-(solarShift(id)*explode)-(id==='K5' ? .46:id==='D31'||id==='D8Q'?.26:id.startsWith('D')?.56:.105)
   for(const [object,start,move,d] of moves){
     // Aperture stack lifts first. All poses evaluated from rest, so scrub can reverse at any frame.
     const end=object.name.includes('front glass')?.69:object.name.includes('barrel')?.8:object.name.includes('lens seal')?.89:1
