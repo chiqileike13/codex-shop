@@ -24,7 +24,7 @@ function environment(name){
   const gloss=key*29+soft*25+strip*78+sky*36+edge*21+glint*21
   let R,G,B
   if(name==='porcelain'||name==='silicone'){
-    const L=105+diff*89+key*30+soft*13+b*48+edge*24+strip*18+y*14+a*12
+    const L=94+diff*103+key*32+soft*22+b*48+edge*38+strip*25+y*14+a*12
     const k=name==='silicone'?.81:1
     R=(L-12+diff*11)*k;G=(L-5+diff*6)*k;B=(L+18-15*diff+strip*12)*k
   }else if(name==='alloy'||name==='reflector'){
@@ -45,8 +45,8 @@ function environment(name){
     G=7+blue*54+band*185+teal*38+second*54+spot*238
     B=15+blue*96+band*216+teal*35+second*174+spot*253
   }else if(name==='cell'){
-    const L=8+diff*8+soft*23+key*7+sky*25+strip*28
-    R=L;G=L+9;B=L+24
+    const L=4+diff*6+soft*18+key*8+sky*25+strip*28
+    R=L;G=L+8;B=L+20
   }else if(name==='brass'||name==='emitter'){
     const L=name==='brass'?108+diff*99+gloss:194+diff*42+gloss
     R=L+19;G=L*.87;B=L*.49
@@ -103,13 +103,15 @@ export function software(canvas){
          if(cell||lens){
            const U=t*xyz[A/2]+u*xyz[B/2]+w*xyz[C/2],V=t*xyz[A/2+1]+u*xyz[B/2+1]+w*xyz[C/2+1]
            if(cell){
-             const bars=Math.abs(U*6-Math.round(U*6)),grid=Math.abs(V*47-Math.round(V*47))
-             const spec=Math.max(0,1-Math.abs(U+V*.47+M[12]*.48+M[2]*.36)*4)
-             const L=(bars<.014?40:grid<.08?12:0)+Math.floor(spec*spec*14)
+             const bars=Math.abs(U*2.7-Math.round(U*2.7)),grid=Math.abs(V*18-Math.round(V*18))
+             const spec=Math.max(0,1-Math.abs(U+V*.37+M[12]*.48+M[2]*.36)*4)
+             const L=(bars<.009?34:grid<.12?7:0)+Math.floor(spec*spec*14)
              value+=L*65793
            }else{
              const q=U*U+V*V
-             if(q<.013&&ay<.16)value=0xff0d0805
+             if(q<.013&&ay<.14)value=0xff0d0805;
+             if(q<.065&&V<-.125&&Math.abs(U-.068)<.095&&Math.abs(V+.162-U*.27)<.015)value=0xffb58958;
+             if(q<.08&&Math.abs(V-.108-U*.44)<.019&&Math.abs(U+.046)<.052)value=0xffffeec1
            }
          }
          pixels[p]=value
