@@ -170,42 +170,6 @@
 </a>
 {% endif %}{% endfor %}
 </div></section>
-<section id="cameras" aria-label="Camera collection">
-<div class="lineup">
-  <div class="lineup-head">
-    <h2>{{ section.settings.headline | escape }}</h2>
-    <div class="filters" aria-label="Camera placement">
-      {% assign options = 'All,Outdoor,Indoor' | split: ',' %}
-      {% for label in options %}<button aria-pressed="{% if forloop.first %}true{% else %}false{% endif %}">{{ label }}</button>{% endfor %}
-    </div>
-    <a href="#compare">Compare ↑</a>
-  </div>
-  <div class="exhibits">
-    <canvas aria-hidden="true"></canvas>
-    {% for block in section.blocks %}
-      {% assign s = block.settings %}
-      {% assign camera = s.item | default: all_products[s.handle] %}
-      {% if camera != blank and camera.title != blank %}
-        <a class="exhibit" href="{{ camera.url }}" data-zone="{{ s.zone | escape }}" data-mask="{{ s.mask | escape }}">
-          <div class="instrument">
-            <img src="{{ camera.featured_image | image_url: width: 1000 }}" width="1000" height="1000" alt="" {% if s.mask != 'full' and s.mask != blank %}style="clip-path:url(#{{ s.mask }})"{% endif %}>
-          </div>
-          <div class="exhibit-copy">
-            <div class="serial"><span></span> &nbsp; / &nbsp; {{ s.zone | escape }}</div>
-            <h3>{{ s.title | escape }}</h3>
-            <p><span>{{ s.a | escape }}</span> <span>{{ s.b | escape }}</span> <span>{{ s.c | escape }}</span></p>
-            <div class="cost">{{ camera.price | money_with_currency }} {% unless camera.available %}<small>Sold out</small>{% endunless %}</div>
-            <span class="btn">View camera <span>↗</span></span>
-          </div>
-        </a>
-      {% endif %}
-    {% endfor %}
-  </div>
-  <div class="selector" aria-label="Choose a camera"></div>
-</div>
-</section>
-
-
 <section id="help" class="range"><h2>Need a hand?</h2><a class="btn" href="{{ pages.contact.url | default: '/pages/contact' }}">Contact support <span>↗</span></a></section>
 
 
