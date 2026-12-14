@@ -11,7 +11,7 @@
 <a class="figure" href="{{ camera.url }}" aria-label="{{ s.title | escape }}">
 <img width="1000" height="1000" src="{{ camera.featured_image | image_url: width: 1000 }}" alt="{{ s.title | escape }}" {% if s.mask != 'full' and s.mask != blank %}style="clip-path:url(#{{ s.mask }})"{% endif %}>
 </a>
-<div class="caption"><div class="model-line">{{ s.title | escape }} &nbsp; / &nbsp; {{ camera.price | money_with_currency }}{% unless camera.available %} &nbsp; · &nbsp; Sold out{% endunless %}</div><h2>{{ s.hook | default: s.title | escape }}</h2>
+<div class="caption"><div class="model-line">{{ s.title | escape }} &nbsp; / &nbsp; {{ camera.price | money_with_currency }}{% unless camera.available %} <span class="sold">· Sold out</span>{% endunless %}</div><h2>{{ s.hook | default: s.title | escape }}</h2>
 <p>{{ s.a | escape }} <b>·</b> {{ s.b | escape }} <b>·</b> {{ s.c | escape }}</p>
 <a class="btn" href="{{ camera.url }}">View camera <span>↗</span></a> <a class="alternate" href="#compare">Compare models ↓</a></div>
 </article>

@@ -1,7 +1,22 @@
 {% assign variant = product.selected_or_first_available_variant %}
+{% case product.id %}
+{% when 10530888548631 %}{% assign cut = 'lens2' %}{% assign keypoints = '360° view · Dual-band Wi-Fi · Smart tracking' %}
+{% when 10530891235607 %}{% assign cut = 'lens1' %}{% assign keypoints = '5 MP · Pan, tilt & zoom · Night vision' %}
+{% when 10530892677399 %}{% assign cut = 'lens0' %}{% assign keypoints = '2K video · Two-way audio · Colour night vision' %}
+{% when 10530730508567 %}{% assign cut = 'lens3' %}{% assign keypoints = '2K video · Pan, tilt & zoom · Mains powered' %}
+{% endcase %}
+{% capture outlines %}{% render 'masks' %}{% endcapture %}
+{{ outlines | replace: 'id="lens', 'id="detail-lens' }}
 <div class="wrap detail">
-<div>{% for image in product.images %}<img src="{{ image | image_url: width: 1200 }}" width="{{ image.width }}" height="{{ image.height }}" alt="{{ image.alt | default: product.title | escape }}">{% endfor %}</div>
-<div><div class="chapter">ANBIUX / Home security</div><h1>{% case product.id %}{% when 10530888548631 %}3-in-1 Outdoor{% when 10530891235607 %}3K Outdoor{% when 10530892677399 %}2K Indoor{% when 10530730508567 %}AQB Dual Lens{% else %}{{ product.title | escape }}{% endcase %}</h1>
+<div>
+{% if cut and product.featured_image and section.settings.silhouette != false %}
+<div class="product-portrait" data-cut="{{ cut }}">
+<img src="{{ product.featured_image | image_url: width: 1000 }}" width="1000" height="1000" style="clip-path:url(#detail-{{ cut }})" alt="{{ product.title | escape }}">
+</div>
+<details><summary>View original product photos</summary>
+{% endif %}
+{% for image in product.images %}<img src="{{ image | image_url: width: 1200 }}" width="{{ image.width }}" height="{{ image.height }}" alt="{{ image.alt | default: product.title | escape }}">{% endfor %}{% if cut and product.featured_image and section.settings.silhouette != false %}</details>{% endif %}</div>
+<div><div class="chapter">ANBIUX / Home security</div><h1>{% case product.id %}{% when 10530888548631 %}3-in-1 Outdoor{% when 10530891235607 %}3K Outdoor{% when 10530892677399 %}2K Indoor{% when 10530730508567 %}AQB Dual Lens{% else %}{{ product.title | escape }}{% endcase %}</h1>{% if keypoints %}<p>{{ keypoints }}</p>{% endif %}
 <strong class="model-price">{{ variant.price | money_with_currency }}</strong>
 {% if variant.compare_at_price > variant.price %}<s>{{ variant.compare_at_price | money_with_currency }}</s>{% endif %}
 {% form 'product', product %}
@@ -19,5 +34,5 @@
 <p><a href="{{ routes.root_url }}#compare">Compare cameras</a></p></div></div>
 <script type="application/ld+json">{{ product | structured_data }}</script>
 {% schema %}
-{"name":"product","settings":[]}
+{"name":"product","settings":[{"id":"silhouette","type":"checkbox","label":"Use original camera outlines","default":true}]}
 {% endschema %}

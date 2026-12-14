@@ -222,3 +222,11 @@ body:has(.detail){background:#060b16;color:#f0f6ff}
 nav{font-size:13px}
 }
 
+.product-portrait{display:grid;place-items:center;overflow:hidden;aspect-ratio:1.1;background:radial-gradient(circle,#244574 0,#101c35 54%,#060b16 75%);position:relative}
+.product-portrait:before{content:"";position:absolute;border:1px dashed #74eaff55;width:77%;aspect-ratio:1;border-radius:50%;box-shadow:0 0 0 9px #86eaff09}
+.product-portrait img{width:75%;height:auto;background:transparent;position:relative;margin:0}
+.product-portrait[data-cut=lens0] img{left:13%}.product-portrait[data-cut=lens3] img{left:-10%}
+.detail>div:first-child:has(details[open]){position:static}
+.stage .sold{white-space:nowrap}
+@media(max-width:360px){.stage .model-line{font-size:9px;letter-spacing:0}.stage .caption{top:66%}.stage .caption p{margin:10px 0}}
+@media(max-width:760px){.product-portrait{aspect-ratio:1.4}.product-portrait img{width:62%}.detail .product-portrait+details{margin:10px 0 20px}.detail summary{padding:12px 0}.detail h1{margin-bottom:8px}}
