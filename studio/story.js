@@ -26,12 +26,12 @@ function mount(scope){
  const stops=[0,.255,.53,.755,1],keys=['overview','close','inside','assembly','scene'];
  const tr=k=>window.anbText?.(k)||k;
  function describe(){
-  const d=card.dataset,i=Math.max(0,part);$('.opt-product').textContent=d.id;canvas.setAttribute('aria-label',d.id+' · 3D');
+  const d=card.dataset,i=Math.max(0,part);screen.classList.toggle("long-title",!!d.title);$('.opt-product').textContent=d.title||d.id;canvas.setAttribute('aria-label',d.id+' · 3D');
   const title=[d.id,d.type,d.id==='K5'?'core':'core',d.feature,d.mode==='solar'?'remote':d.mode==='indoor'?'room':'outside'][i];
-  const model=[d.brand,d.id,d.res==='Dual'?'':d.res,d.net].filter(Boolean).join('  ·  ');
+  const model=[d.brand,d.title||d.id,d.res==='Dual'?'':d.res,d.net].filter(Boolean).join('  ·  ');
   $('.badge').textContent=i===0?d.brand+'  /  '+d.net:model;
-  $('.narrative h1').textContent=i===0?d.id:tr(title);
-  $('.phrase').textContent=[tr(d.type)+' · '+(d.res==='Dual'?'':d.res+' · ')+tr(d.feature),tr(d.type+'Story'),tr(d.id==='D20'?'partsLite':'parts'),tr(d.feature+'Story'),tr(d.mode==='solar'?'solarStory2':d.mode+'Story')][i];
+  $('.narrative h1').textContent=i===0?(d.title||d.id):tr(title);
+  $('.phrase').textContent=[(d.title?'':tr(d.type)+' · ')+(d.res==='Dual'?'':d.res+' · ')+tr(d.feature),tr(d.type+'Story'),tr(d.id==='D20'?'partsLite':'parts'),tr(d.feature+'Story'),tr(d.mode==='solar'?'solarStory2':d.mode+'Story')][i];
   const link=$('.action-buy'),destination=card.querySelector('.internal')||card.querySelector('.market');
   link.href=destination.href;link.textContent=tr(card.querySelector('.internal')?'details':'amazon')+' ↗';
   if(i===4&&d.id==='K10Q'){link.href='#footage';link.textContent=tr('watch')+' ↘'}
@@ -111,7 +111,7 @@ function mount(scope){
   ScrollTrigger.refresh();lenis?.resize()
  })
  const picker=$('.model-select');
- cards.forEach(c=>picker.add(new Option(c.dataset.id,c.dataset.id)))
+ cards.forEach(c=>picker.add(new Option(c.dataset.title||c.dataset.id,c.dataset.id)))
  picker.onchange=()=>activate(cards[picker.selectedIndex],false);
  const range=$('.house input'),places=all('.places button'),pins=all('.pin'),matches=all('.match');
  if(range)range.oninput=()=>$('.house').style.setProperty('--divide',range.value+'%');

@@ -417,3 +417,7 @@ body:has(.motion) header{background:transparent;border-bottom:1px solid #ffffff2
  .screen .note{letter-spacing:0}
 }
 
+
+@media(min-width:1151px){.models{grid-template-columns:repeat(4,minmax(0,1fr))}}
+.screen.long-title[data-phase="0"] h1{font-size:min(5.9vw,10vh)}
+@media(max-width:760px){.screen.long-title[data-phase="0"] h1{font-size:9.2vw}}

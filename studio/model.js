@@ -44,12 +44,12 @@ export function createStudio(canvas){
  function optics(p,x,y,z,r,n,main=true){
   const base=group(p,x,y,z,'optics');base.scale.setScalar(r);
   const face=movable(group(base,0,0,0,'LED carrier'),0,0,main?1.65:.68,.07)
-  const isK10=main&&model==='K10Q', lightPlate=isK10||main&&['D8Q','A8'].includes(model);
+  const isK10=main&&model==='K10Q', lightPlate=isK10||main&&['D8Q','A8','A13','A22QQ'].includes(model);
   const carrier=part(face,geometry('ringCarrier',()=>new T.RingGeometry(.43,.99,72)),lightPlate?white:dark,0,0,.046)
   const cover=movable(group(base,0,0,.01,'lens seal'),0,0,main?2.19:.88,.12)
   ring(cover,.474,.033,rim,0,0,.027);ring(cover,.415,.031,black,0,0,.021);
   ring(face,.969,.033,lightPlate?white:dark,0,0,0);ring(face,.961,.024,rim,0,0,.056)
-  if(main&&model==='A8')for(let side of [-1,1])ball(face,.183,.61,.073,ink,.674*side,0,.061)
+  if(main&&(model==='A8'||model==='A13'))for(let side of [-1,1])ball(face,.183,.61,.073,ink,.674*side,0,.061)
   if(isK10){for(const side of [-1,1])box(face,.38,.91,.09,dark,.71*side,0,.056,.045);box(face,.75,.33,.09,dark,0,-.706,.056,.045)}
   for(let i=0;i<n;i++){
    let a=(i/n+.5/n)*Math.PI*2,u=Math.cos(a)*.733,v=Math.sin(a)*.733;
@@ -58,6 +58,10 @@ export function createStudio(canvas){
    if(main&&model==='A8'){u=(i<3?-.68:.68);v=(i%3-1)*.39}
    if(main&&model==='D20'){u=(i<3?-.67:.67);v=(i%3-1)*.39}
    if(isK10){const coords=[[-.71,.29],[-.71,0],[-.71,-.29],[.71,.29],[.71,0],[.71,-.29],[-.15,-.706],[.15,-.706]];[u,v]=coords[i]}
+   if(main&&model==='A13'){
+     if(i<3){u=(i-1)*.329;v=.665}
+     else {u=i<6?-.695:.695;v=.12-(i%3)*.272}
+   }
    if(main&&model==='D31'){u=(i-1.5)*.342;v=.828}
    if(main&&model==='D21'){u=(i<2?-.62:.62);v=i%2?-.25:.25}
    lamp(face,u,v,.116,.145)
@@ -89,7 +93,7 @@ export function createStudio(canvas){
  }
  function build(id){
    if(root)scene.remove(root);root=group(scene);moves=[];model=id
-   const solar=id.startsWith('D'),indoor=id==='K5',k6=id==='K6Q',a8=id==='A8',single=['A8','K3','D31','D21'].includes(id),dual=!single&&!indoor
+   const solar=id.startsWith('D'),indoor=id==='K5',k6=id==='K6Q',a8=id==='A8'||id==='A13',triple=id==='A22QQ',single=['A13','A8','K3','D31','D21'].includes(id),dual=!single&&!indoor
    const base=movable(group(root,0,0,0,'housing'),0,.86,-.45,.14);
    head=movable(group(root,0,-.79,0,'tilting head'),0,-.24,0);
    if(indoor){
@@ -119,7 +123,16 @@ export function createStudio(canvas){
        for(let sign of [-1,1])antenna(sign,a8 ? .59:1.01,.25,a8?-1.22:-.34,a8?2.16:solar?1.42:id==="A9Q"?1.97:id==="K3"?2.09:1.82)
      }
      if(dual){
-       if(k6){
+       if(triple){
+         disk(base,1.009,.766,dark,0,.45,0,true)
+         for(let sign of [-1,1]){
+           const g=movable(group(base,sign*.51,.45,.914,'angled optic'),sign*.36,0,.4,.12)
+           g.rotation.y=sign*.47
+           box(g,.966,.65,.22,ink,0,0,.014,.103)
+           optics(g,.135*sign,0,.145,.249,0,false)
+           for(let j of [-1,1])lamp(g,-sign*.243,j*.132,.137,.124)
+         }
+       }else if(k6){
          disk(base,1,.71,dark,0,.47,0,true);
          for(let x of [-.59,.59]){disk(base,.194,.08,rim,x,.46,.843);ring(base,.128,.034,led,x,.46,.892);box(base,.39,.09,.06,dark,x,.46,.918)}
          optics(base,0,.47,1,.35,0,false)
@@ -165,12 +178,22 @@ export function createStudio(canvas){
        if(!k6)disk(seal,.032,.024,dark,x,y,.078)}
 
      for(let j=-2;j<=2;j++)box(shell,.035,.128,.024,black,j*.092,-.687,.504-j*j*.009,.011).rotation.x=-.91
-     const radius=id==='K10Q' ? .615:k6 ? .48:id==='D31' ? .557:id==='D21' ? .576:id==='K3' ? .667:.644;
+     if(triple){
+       const lightBar=movable(group(head,0,-.34,.897,'flood light'),0,-.32,.96,.11)
+       box(lightBar,.994,.314,.071,dark,0,0,0)
+       for(let j=-3;j<=3;j++)for(let k of [-1,1]) {
+         box(lightBar,.122,.124,.034,glint,j*.136,k*.072,.037,.012)
+         box(lightBar,.063,.066,.017,led,j*.136,k*.072,.059,.007)
+       }
+       box(head,.81,.32,.126,ink,0,.128,.846,.061)
+     }
+     const radius=triple ? .32:id==='K10Q' ? .615:k6 ? .48:id==='D31' ? .557:id==='D21' ? .576:id==='K3' ? .667:.644;
+     if(id==='A13'){box(bracket,.85,.72,1.5,white,0,.056,.67,.22)}
      if(a8){box(bracket,.59,.28,1.32,white,0,.45,.65,.13);for(const x of [-.35,.35])box(head,.057,.38,.016,dark,x,-.48,.7)}
      if(id==='D8Q'){disk(head,.122,.21,ink,0,.442,.79);ring(head,.117,.012,gasket,0,.442,.9)}
      if(k6){disk(head,.56,.49,dark,0,0,.618);ring(head,.521,.01,black,0,0,.765);ring(head,.487,.012,rim,0,0,.849)}
      if(id==='D31'){box(head,1.28,1.37,.56,dark,0,-.016,.555,.225);box(head,.67,.234,.052,black,0,-.48,.85,.025)}
-     optics(head,0,0,k6 ? .873:.832,radius,id==='D21'||k6||id==='D31'?4:id==='D8Q'?0:(a8||id==='D20')?6:8)
+     optics(head,0,triple ? .129:0,triple ? .92:k6 ? .873:.832,radius,triple?0:id==='A13'?9:id==='D21'||k6||id==='D31'?4:id==='D8Q'?0:(a8||id==='D20')?6:8)
    }
    const board=movable(group(head,0,0,indoor ? .48:.3,'sensor board'),0,0,indoor?1.05:.94,.1)
    box(board,.85,.84,.06,pcb,0,0,0);

@@ -118,6 +118,20 @@
  {% assign shop_item = section.settings.item3 %}
  {% if shop_item.title != blank %}<a class="internal" href="{{ shop_item.url }}">{{ shop_item.price | money_with_currency }} · {% if shop_item.available %}<span data-t="shop"></span>{% else %}<span data-t="sold"></span>{% endif %} ↗</a>{% endif %}
  <div class="markets"><a class="market" href="https://www.amazon.com.mx/dp/B0H8NXF514">Amazon MX ↗</a></div></div></article>
+<article class="model" data-id="A13" data-title="3K Outdoor" data-type="close" data-mode="outdoor" data-feature="night" data-brand="ANBIUX" data-res="5 MP" data-net="Wi-Fi">
+<button class="look" aria-label="3D 3K Outdoor"><img loading="lazy" width="500" height="500" src="{{ 'render-a13.webp' | asset_url }}" alt="3K Outdoor"><span>3D ↗</span></button>
+<div class="model-info"><small>ANBIUX</small><h3>3K Outdoor</h3><p>5 MP · Wi-Fi</p>
+<button class="launch" data-t="tour"></button>
+{% assign shop_item = section.settings.itema13 | default: all_products['anbiux-3k-5mp-outdoor-uberwachungskamera-outdoor-wlan-uberwachungskamera-schwenk-neige-zoomkamera-mit-nachtsicht-zwei-wege-audio-bewegungserkennung-wetterbestandig'] %}
+{% if shop_item.title != blank %}<a class="internal" href="{{ shop_item.url }}">{{ shop_item.price | money_with_currency }} · {% if shop_item.available %}<span data-t="shop"></span>{% else %}<span data-t="sold"></span>{% endif %} ↗</a>{% else %}<a class="internal" href="#help" data-t="details"></a>{% endif %}
+</div></article>
+<article class="model" data-id="A22QQ" data-title="3-in-1 Outdoor" data-type="close" data-mode="outdoor" data-feature="track" data-brand="ANBIUX" data-res="360°" data-net="Wi-Fi">
+<button class="look" aria-label="3D 3-in-1 Outdoor"><img loading="lazy" width="500" height="500" src="{{ 'render-a22qq.webp' | asset_url }}" alt="3-in-1 Outdoor"><span>3D ↗</span></button>
+<div class="model-info"><small>ANBIUX</small><h3>3-in-1 Outdoor</h3><p>360° · Wi-Fi</p>
+<button class="launch" data-t="tour"></button>
+{% assign shop_item = section.settings.itema22qq | default: all_products['anbiux-3-in-1-uberwachungskamera-aussen-2-4-5ghz-wifi-kamera-outdoor-mit-360-sicht-farb-nachtsicht-smart-tracking-zwei-wege-audio-ip66-tf-cloud-kompatibel'] %}
+{% if shop_item.title != blank %}<a class="internal" href="{{ shop_item.url }}">{{ shop_item.price | money_with_currency }} · {% if shop_item.available %}<span data-t="shop"></span>{% else %}<span data-t="sold"></span>{% endif %} ↗</a>{% else %}<a class="internal" href="#help" data-t="details"></a>{% endif %}
+</div></article>
  </div>
 </section>
 <section id="footage" class="family">
@@ -246,6 +260,16 @@
       "type": "product",
       "id": "item3",
       "label": "D21 · Shopify product"
+    },
+    {
+      "type": "product",
+      "id": "itema13",
+      "label": "3K Outdoor"
+    },
+    {
+      "type": "product",
+      "id": "itema22qq",
+      "label": "3-in-1 Outdoor"
     }
   ],
   "max_blocks": 4,

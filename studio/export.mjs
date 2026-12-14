@@ -6,7 +6,7 @@ globalThis.FileReader=class{readAsArrayBuffer(blob){blob.arrayBuffer().then(data
 async function exportAll(){
  fs.mkdirSync('models',{recursive:true})
  const studio=createStudio(null)
- for(const id of ['K10Q','A9Q','K6Q','K3','A8','K5','D20','D21','D31','D8Q']){
+ for(const id of ['A13','A22QQ','K10Q','A9Q','K6Q','K3','A8','K5','D20','D21','D31','D8Q']){
   let nodes=[],times=[]
   for(let j=0;j<=64;j++){
     let t=j/64,p=Math.max(0,Math.min(1,Math.min(t/.39,(1-t)/.39)))
