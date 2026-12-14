@@ -33,9 +33,14 @@ export function createStudio(canvas){
  function optics(p,x,y,z,r,n,main=true){
   const base=group(p,x,y,z,'optics');base.scale.setScalar(r);
   const face=movable(group(base,0,0,0,'LED carrier'),0,0,main?1.65:.68,.07)
-  disk(face,.99,.1,dark,0,0,0);ring(face,.961,.024,rim,0,0,.056)
+  const isK10=main&&model==='K10Q';
+  disk(face,.99,.1,isK10?white:dark,0,0,0);ring(face,.961,.024,rim,0,0,.056)
+  if(isK10){for(const side of [-1,1])box(face,.38,.91,.09,dark,.71*side,0,.056,.045);box(face,.75,.33,.09,dark,0,-.706,.056,.045)}
   for(let i=0;i<n;i++){
    let a=(i/n+.5/n)*Math.PI*2,u=Math.cos(a)*.733,v=Math.sin(a)*.733;
+   if(isK10){const coords=[[-.71,.29],[-.71,0],[-.71,-.29],[.71,.29],[.71,0],[.71,-.29],[-.15,-.706],[.15,-.706]];[u,v]=coords[i]}
+   if(main&&model==='D31'){u=(i-1.5)*.295;v=.68}
+   if(main&&model==='D21'){u=(i<2?-.62:.62);v=i%2?-.25:.25}
    disk(face,.15,.065,black,u,v,.077);ring(face,.116,.018,rim,u,v,.112);
    disk(face,.102,.05,i%2?led:white,u,v,.119);disk(face,.043,.01,gold,u,v,.148)
   }
@@ -118,7 +123,7 @@ export function createStudio(canvas){
     panel.rotation.x=-.97;box(panel,2.54,1.72,.1,white,0,0,0);
     box(panel,2.46,1.64,.04,black,0,0,.052);
     for(let i=-2;i<=2;i++)for(let j=-2;j<=2;j++)box(panel,.458,.298,.014,blue,i*.48,j*.314,.079,.005)
-    disk(root,.095,.99,rim,0,1.46,-.48,true)
+    if(id==='D31'){panel.position.x=-1.25;panel.position.y=1.49;panel.position.z=-.99;panel.rotation.x=-.34;panel.scale.setScalar(.82);moves.find(m=>m[0]===panel)[1].copy(panel.position)}else disk(root,.095,.99,rim,0,1.46,-.48,true)
    }
    if(!solar&&!indoor){
      const wire=movable(group(root,0,0,-1,'power lead'),-.71,0,-.34)

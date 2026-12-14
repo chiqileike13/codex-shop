@@ -46,7 +46,7 @@ function mount(scope){
  }
  function schedule(){if(!frame)frame=requestAnimationFrame(render)}
  function timeline(){
-  trigger?.kill();tl?.kill();
+  trigger?.kill();trigger=null;tl?.kill();
   state={turn:-.46,tilt:.16,yaw:.09,lift:0,scale:1,explode:0,p:0};
   tl=gsap.timeline({paused:true,onUpdate:render,defaults:{ease:'power2.inOut'}})
    .to(state,{turn:.02,lift:.18,scale:1.065,duration:.095},0)
@@ -69,7 +69,7 @@ function mount(scope){
  }
  function go(index){
    if(trigger){const y=trigger.start+stops[index]*(trigger.end-trigger.start);if(lenis)lenis.scrollTo(y,{duration:.85});else scrollTo({top:y,behavior:'smooth'})}
-   else tl.progress(stops[index]);
+   else {tl.progress(stops[index]);render()}
  }
  function activate(c){
   card=c;part=-1;still.src=c.querySelector('img').src;still.alt=c.dataset.id;
