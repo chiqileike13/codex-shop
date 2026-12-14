@@ -1,27 +1,121 @@
 {% render 'masks' %}
-<section class="stage" aria-label="Featured cameras">
-<img class="villa" src="{{ 'home-dusk.webp' | asset_url }}" width="1672" height="941" fetchpriority="high" alt="">
-<h1 class="eyebrow">ANBIUX &nbsp; / &nbsp; Home security cameras</h1>
-{% for block in section.blocks %}
-{% assign s = block.settings %}
-{% assign camera = s.item | default: all_products[s.handle] %}
-{% if camera != blank and camera.title != blank %}
-<article class="slide" data-hue="{{ s.hue }}" {{ block.shopify_attributes }}>
-
-<a class="figure" href="{{ camera.url }}" aria-label="{{ s.title | escape }}">
-<img width="1000" height="1000" src="{{ camera.featured_image | image_url: width: 1000 }}" alt="{{ s.title | escape }}" {% if s.mask != 'full' and s.mask != blank %}style="clip-path:url(#{{ s.mask }})"{% endif %}>
-</a>
-<div class="caption"><div class="model-line">{{ s.title | escape }} &nbsp; / &nbsp; {{ camera.price | money_with_currency }}{% unless camera.available %} <span class="sold">· Sold out</span>{% endunless %}</div><h2>{{ s.hook | default: s.title | escape }}</h2>
-<p>{{ s.a | escape }} <b>·</b> {{ s.b | escape }} <b>·</b> {{ s.c | escape }}</p>
-<a class="btn" href="{{ camera.url }}">View camera <span>↗</span></a> <a class="alternate" href="#compare">Compare models ↓</a></div>
-</article>
-{% endif %}{% endfor %}
-<div class="controls"><button aria-label="Previous camera" data-step="-1">←</button><output aria-live="polite"></output><button aria-label="Next camera" data-step="1">→</button></div>
-<a class="scroll" href="#spaces">↓ &nbsp; Explore by space</a>
+<section class="motion" id="motion">
+ <div class="screen">
+  <div class="aura" aria-hidden="true"></div>
+  <div class="orb" aria-hidden="true"><i></i></div>
+  <div class="visual"><canvas aria-label="3D camera"></canvas><img class="still" src="{{ 'series-12.webp' | asset_url }}" width="900" height="900" alt="K10Q"></div>
+  <div class="topline"><span>ANBIUX &nbsp; / &nbsp; <span data-t="series"></span></span><a href="#models" data-t="skip"></a></div>
+  <div class="narrative">
+   <span class="badge"></span>
+   <h1>K10Q</h1>
+   <p class="phrase"></p>
+   <div class="actions"><a class="primary action-buy" href="#models" data-t="details"></a><a href="#models" data-t="range"></a></div>
+  </div>
+  <div class="note" data-t="concept"></div>
+  <div class="motion-steps"><i></i>
+  {% assign stages = 'overview,close,inside,assembly,scene' | split: ',' %}
+  {% for st in stages %}<button data-t="{{ st }}"></button>{% endfor %}
+  </div>
+ </div>
+</section>
+<section class="family" id="models">
+ <div class="chapter">01 &nbsp; / &nbsp; <span data-t="series"></span></div>
+ <div class="family-row"><h2 data-t="choose"></h2><div class="categories">
+ {% assign modes = 'all,outdoor,indoor,solar' | split: ',' %}
+ {% for mode in modes %}<button data-filter="{{ mode }}" data-t="{{ mode }}" aria-pressed="{% if forloop.first %}true{% else %}false{% endif %}"></button>{% endfor %}
+ </div></div>
+ <div class="models">
+<article class="model" data-id="K10Q" data-type="dual" data-mode="outdoor" data-feature="track" data-brand="AQB" data-res="2K" data-net="Wi-Fi">
+ <button class="look" aria-label="3D K10Q"><img loading="lazy" width="500" height="500" src="{{ 'series-12.webp' | asset_url }}" alt="AQB K10Q"><span>3D ↗</span></button>
+ <div class="model-info"><small>AQB</small><h3>K10Q</h3>
+ <p>2K · Wi-Fi · <span data-t="dual"></span></p>
+ <button class="launch" data-t="tour"></button>
+ {% assign shop_item = section.settings.item12 %}{% if shop_item == blank %}{% assign shop_item = all_products['anbiux-2k-6mp-dual-lens-ptz-outdoor-security-camera-1'] %}{% endif %}
+ {% if shop_item.title != blank %}<a class="internal" href="{{ shop_item.url }}">{{ shop_item.price | money_with_currency }} · {% if shop_item.available %}<span data-t="shop"></span>{% else %}<span data-t="sold"></span>{% endif %} ↗</a>{% endif %}
+ <div class="markets"><a class="market" href="https://www.amazon.co.uk/dp/B0HPN16VFR">Amazon UK ↗</a></div></div></article>
+<article class="model" data-id="A9Q" data-type="dual" data-mode="outdoor" data-feature="track" data-brand="Reobiux" data-res="3K" data-net="Wi-Fi">
+ <button class="look" aria-label="3D A9Q"><img loading="lazy" width="500" height="500" src="{{ 'series-10.webp' | asset_url }}" alt="Reobiux A9Q"><span>3D ↗</span></button>
+ <div class="model-info"><small>Reobiux</small><h3>A9Q</h3>
+ <p>3K · Wi-Fi · <span data-t="dual"></span></p>
+ <button class="launch" data-t="tour"></button>
+ {% assign shop_item = section.settings.item10 %}
+ {% if shop_item.title != blank %}<a class="internal" href="{{ shop_item.url }}">{{ shop_item.price | money_with_currency }} · {% if shop_item.available %}<span data-t="shop"></span>{% else %}<span data-t="sold"></span>{% endif %} ↗</a>{% endif %}
+ <div class="markets"><a class="market" href="https://www.amazon.es/dp/B0DSFP55SN?th=1">Amazon ES ↗</a></div></div></article>
+<article class="model" data-id="K6Q" data-type="dual" data-mode="outdoor" data-feature="talk" data-brand="ANBIUX" data-res="Dual" data-net="Wi-Fi">
+ <button class="look" aria-label="3D K6Q"><img loading="lazy" width="500" height="500" src="{{ 'series-5.webp' | asset_url }}" alt="ANBIUX K6Q"><span>3D ↗</span></button>
+ <div class="model-info"><small>ANBIUX</small><h3>K6Q</h3>
+ <p>Wi-Fi · <span data-t="dual"></span></p>
+ <button class="launch" data-t="tour"></button>
+ {% assign shop_item = section.settings.item5 %}
+ {% if shop_item.title != blank %}<a class="internal" href="{{ shop_item.url }}">{{ shop_item.price | money_with_currency }} · {% if shop_item.available %}<span data-t="shop"></span>{% else %}<span data-t="sold"></span>{% endif %} ↗</a>{% endif %}
+ <div class="markets"><a class="market" href="https://www.amazon.com.mx/dp/B0FWK4LKCL">Amazon MX ↗</a><a class="market" href="https://www.amazon.com.mx/dp/B0FWK14PRK">Amazon MX ×2 ↗</a><a class="market" href="https://www.amazon.es/dp/B0H9X1H628">Amazon ES · Reobiux ↗</a></div></div></article>
+<article class="model" data-id="A8" data-type="single" data-mode="outdoor" data-feature="track" data-brand="Anksono" data-res="1080p" data-net="Wi-Fi">
+ <button class="look" aria-label="3D A8"><img loading="lazy" width="500" height="500" src="{{ 'series-9.webp' | asset_url }}" alt="Anksono A8"><span>3D ↗</span></button>
+ <div class="model-info"><small>Anksono</small><h3>A8</h3>
+ <p>1080p · Wi-Fi · <span data-t="single"></span></p>
+ <button class="launch" data-t="tour"></button>
+ {% assign shop_item = section.settings.item9 %}
+ {% if shop_item.title != blank %}<a class="internal" href="{{ shop_item.url }}">{{ shop_item.price | money_with_currency }} · {% if shop_item.available %}<span data-t="shop"></span>{% else %}<span data-t="sold"></span>{% endif %} ↗</a>{% endif %}
+ <div class="markets"><a class="market" href="https://www.amazon.es/dp/B09K7HVKLT?th=1">Amazon ES ↗</a></div></div></article>
+<article class="model" data-id="K5" data-type="single" data-mode="indoor" data-feature="talk" data-brand="ANBIUX" data-res="2K" data-net="Wi-Fi">
+ <button class="look" aria-label="3D K5"><img loading="lazy" width="500" height="500" src="{{ 'series-6.webp' | asset_url }}" alt="ANBIUX K5"><span>3D ↗</span></button>
+ <div class="model-info"><small>ANBIUX</small><h3>K5</h3>
+ <p>2K · Wi-Fi · <span data-t="single"></span></p>
+ <button class="launch" data-t="tour"></button>
+ {% assign shop_item = section.settings.item6 %}{% if shop_item == blank %}{% assign shop_item = all_products['anbiux-2k-uberwachungskamera-innen-kamera-uberwachung-innen-mit-farbige-nachtsicht-2-4ghz-wifi-bewegungserkennung-alarm-kabelgebunden-2-wege-audio-indoor-usb-ip66'] %}{% endif %}
+ {% if shop_item.title != blank %}<a class="internal" href="{{ shop_item.url }}">{{ shop_item.price | money_with_currency }} · {% if shop_item.available %}<span data-t="shop"></span>{% else %}<span data-t="sold"></span>{% endif %} ↗</a>{% endif %}
+ <div class="markets"><a class="market" href="https://www.amazon.com.mx/dp/B0FSKH6V3W">Amazon MX ↗</a></div></div></article>
+<article class="model" data-id="K3" data-type="single" data-mode="outdoor" data-feature="track" data-brand="ANBIUX" data-res="2K" data-net="Wi-Fi">
+ <button class="look" aria-label="3D K3"><img loading="lazy" width="500" height="500" src="{{ 'series-8.webp' | asset_url }}" alt="ANBIUX K3"><span>3D ↗</span></button>
+ <div class="model-info"><small>ANBIUX</small><h3>K3</h3>
+ <p>2K · Wi-Fi · <span data-t="single"></span></p>
+ <button class="launch" data-t="tour"></button>
+ {% assign shop_item = section.settings.item8 %}
+ {% if shop_item.title != blank %}<a class="internal" href="{{ shop_item.url }}">{{ shop_item.price | money_with_currency }} · {% if shop_item.available %}<span data-t="shop"></span>{% else %}<span data-t="sold"></span>{% endif %} ↗</a>{% endif %}
+ <div class="markets"><a class="market" href="https://www.amazon.com.mx/dp/B0FCYFW623">Amazon MX ↗</a><a class="market" href="https://www.amazon.com.mx/dp/B0FPWTW13F">Amazon MX ×2 ↗</a></div></div></article>
+<article class="model" data-id="D8Q" data-type="dual" data-mode="solar" data-feature="solar" data-brand="ANBIUX" data-res="8MP" data-net="Wi-Fi">
+ <button class="look" aria-label="3D D8Q"><img loading="lazy" width="500" height="500" src="{{ 'series-0.webp' | asset_url }}" alt="ANBIUX D8Q"><span>3D ↗</span></button>
+ <div class="model-info"><small>ANBIUX</small><h3>D8Q</h3>
+ <p>8MP · Wi-Fi · <span data-t="dual"></span></p>
+ <button class="launch" data-t="tour"></button>
+ {% assign shop_item = section.settings.item0 %}
+ {% if shop_item.title != blank %}<a class="internal" href="{{ shop_item.url }}">{{ shop_item.price | money_with_currency }} · {% if shop_item.available %}<span data-t="shop"></span>{% else %}<span data-t="sold"></span>{% endif %} ↗</a>{% endif %}
+ <div class="markets"><a class="market" href="https://www.amazon.com.mx/dp/B0G4LLHYPV">Amazon MX ↗</a></div></div></article>
+<article class="model" data-id="D31" data-type="single" data-mode="solar" data-feature="solar" data-brand="ANBIUX" data-res="4MP" data-net="4G LTE">
+ <button class="look" aria-label="3D D31"><img loading="lazy" width="500" height="500" src="{{ 'series-1.webp' | asset_url }}" alt="ANBIUX D31"><span>3D ↗</span></button>
+ <div class="model-info"><small>ANBIUX</small><h3>D31</h3>
+ <p>4MP · 4G LTE · <span data-t="single"></span></p>
+ <button class="launch" data-t="tour"></button>
+ {% assign shop_item = section.settings.item1 %}
+ {% if shop_item.title != blank %}<a class="internal" href="{{ shop_item.url }}">{{ shop_item.price | money_with_currency }} · {% if shop_item.available %}<span data-t="shop"></span>{% else %}<span data-t="sold"></span>{% endif %} ↗</a>{% endif %}
+ <div class="markets"><a class="market" href="https://www.amazon.com.mx/dp/B0FRFKPHM9">Amazon MX ↗</a></div></div></article>
+<article class="model" data-id="D20" data-type="dual" data-mode="solar" data-feature="solar" data-brand="ANBIUX" data-res="8MP" data-net="4G LTE">
+ <button class="look" aria-label="3D D20"><img loading="lazy" width="500" height="500" src="{{ 'series-2.webp' | asset_url }}" alt="ANBIUX D20"><span>3D ↗</span></button>
+ <div class="model-info"><small>ANBIUX</small><h3>D20</h3>
+ <p>8MP · 4G LTE · <span data-t="dual"></span></p>
+ <button class="launch" data-t="tour"></button>
+ {% assign shop_item = section.settings.item2 %}
+ {% if shop_item.title != blank %}<a class="internal" href="{{ shop_item.url }}">{{ shop_item.price | money_with_currency }} · {% if shop_item.available %}<span data-t="shop"></span>{% else %}<span data-t="sold"></span>{% endif %} ↗</a>{% endif %}
+ <div class="markets"><a class="market" href="https://www.amazon.com.mx/dp/B0H8P84GJY">Amazon MX ↗</a></div></div></article>
+<article class="model" data-id="D21" data-type="single" data-mode="solar" data-feature="solar" data-brand="ANBIUX" data-res="4MP" data-net="4G LTE">
+ <button class="look" aria-label="3D D21"><img loading="lazy" width="500" height="500" src="{{ 'series-3.webp' | asset_url }}" alt="ANBIUX D21"><span>3D ↗</span></button>
+ <div class="model-info"><small>ANBIUX</small><h3>D21</h3>
+ <p>4MP · 4G LTE · <span data-t="single"></span></p>
+ <button class="launch" data-t="tour"></button>
+ {% assign shop_item = section.settings.item3 %}
+ {% if shop_item.title != blank %}<a class="internal" href="{{ shop_item.url }}">{{ shop_item.price | money_with_currency }} · {% if shop_item.available %}<span data-t="shop"></span>{% else %}<span data-t="sold"></span>{% endif %} ↗</a>{% endif %}
+ <div class="markets"><a class="market" href="https://www.amazon.com.mx/dp/B0H8NXF514">Amazon MX ↗</a></div></div></article>
+ </div>
+</section>
+<section id="footage" class="family">
+ <div><div class="chapter">02 &nbsp; / &nbsp; AQB K10Q</div>
+ <h2 data-t="real"></h2><p data-t="app"></p><a href="#spaces" data-t="finder"></a></div>
+ <video controls playsinline muted preload="none" width="960" height="540" poster="{{ 'k10q-poster.jpg' | asset_url }}" aria-label="K10Q / O-KAM Pro">
+ <source src="{{ 'k10q-demo.mp4' | asset_url }}" type="video/mp4"></video>
 </section>
 
 <section id="spaces" class="spaces">
-  <div class="chapter">01 &nbsp; / &nbsp; Camera finder</div>
+  <div class="chapter">03 / Camera finder</div>
   <div class="space-title"><h2>Where do you need a camera?</h2>
   <p>Choose a space to see a matching model.</p></div>
   <div class="space-body">
@@ -58,8 +152,8 @@
   <small class="disclaimer">Drag to change the light. AI-generated illustration, not camera footage.</small>
 </section>
 <section id="compare" class="range">
-<div class="chapter">02 &nbsp; / &nbsp; Side by side</div>
-<div class="space-title"><h2>Compare cameras.</h2><a href="#cameras">Full product tour ↓</a></div>
+<div class="chapter">04 / Side by side</div>
+<div class="space-title"><h2>Compare cameras.</h2><a href="#models">All models ↑</a></div>
 <div class="matrix">
 {% for block in section.blocks %}
 {% assign s = block.settings %}
@@ -111,28 +205,9 @@
 </div>
 </section>
 
-{% if section.settings.optics != false %}
-<section class="optic" id="optics" aria-label="Inside a camera lens" hidden>
-  <div class="opt-pin">
-    <div class="opt-top"><span>ANBIUX &nbsp; / &nbsp; OPTICS</span><a href="#compare">Compare models ↓</a></div>
-    <canvas aria-hidden="true"></canvas>
-    <div class="opt-copy">
-      <div class="opt-label">01 &nbsp; / &nbsp; 07</div>
-      <h2>Inside the lens.</h2>
-      <p>Scroll to take the optical assembly apart.</p>
-    </div>
-    <div class="opt-foot">
-      <div class="opt-track"><i></i></div>
-      <div class="opt-steps" aria-label="Optical assembly stages">
-        <button>Overview</button><button>Layers</button><button>Light</button><button>Sensor</button><button>Glass</button><button>Iris</button><button>Focus</button>
-      </div>
-      <div class="opt-note">Concept illustration · Not model-specific</div>
-    </div>
-  </div>
-</section>
-{% endif %}
 
 <section id="help" class="range"><h2>Need a hand?</h2><a class="btn" href="{{ pages.contact.url | default: '/pages/contact' }}">Contact support <span>↗</span></a></section>
+
 
 {% schema %}
 {
@@ -140,16 +215,54 @@
   "limit": 1,
   "settings": [
     {
-      "type": "checkbox",
-      "id": "optics",
-      "label": "Scroll through lens assembly",
-      "default": true
+      "type": "product",
+      "id": "item12",
+      "label": "K10Q · Shopify product"
     },
     {
-      "type": "text",
-      "id": "headline",
-      "label": "Range heading",
-      "default": "Find your camera."
+      "type": "product",
+      "id": "item10",
+      "label": "A9Q · Shopify product"
+    },
+    {
+      "type": "product",
+      "id": "item5",
+      "label": "K6Q · Shopify product"
+    },
+    {
+      "type": "product",
+      "id": "item9",
+      "label": "A8 · Shopify product"
+    },
+    {
+      "type": "product",
+      "id": "item6",
+      "label": "K5 · Shopify product"
+    },
+    {
+      "type": "product",
+      "id": "item8",
+      "label": "K3 · Shopify product"
+    },
+    {
+      "type": "product",
+      "id": "item0",
+      "label": "D8Q · Shopify product"
+    },
+    {
+      "type": "product",
+      "id": "item1",
+      "label": "D31 · Shopify product"
+    },
+    {
+      "type": "product",
+      "id": "item2",
+      "label": "D20 · Shopify product"
+    },
+    {
+      "type": "product",
+      "id": "item3",
+      "label": "D21 · Shopify product"
     }
   ],
   "max_blocks": 4,

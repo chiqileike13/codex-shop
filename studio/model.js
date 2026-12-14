@@ -60,8 +60,8 @@ export function createStudio(canvas){
      disk(base,.97,1.15,white,0,.38,0,true);ball(base,.97,.91,.97,white,0,.9,0);
      disk(base,.97,.53,white,0,-.5,0,true);disk(base,.96,.06,dark,0,-.218,0,true);
      disk(base,.165,.045,rim,0,-.48,.965);disk(base,.135,.05,white,0,-.48,.975)
-     head.position.y=.83;moves.find(m=>m[0]===head)[1].y=.83;box(head,1.34,1.39,.4,dark,0,0,.727,.19);
-     optics(head,0,0,.932,.58,2)
+     head.position.y=.83;moves.find(m=>m[0]===head)[1].y=.83;box(head,1.34,1.39,.4,dark,0,0,.84,.19);
+     optics(head,0,0,1.052,.58,2)
    }else{
      const bracket=movable(group(root,0,.31,-1.32,'wall plate'),0,.37,-1.12,.06);
      box(bracket,1.35,1.29,.18,white,0,0,0,.085);
@@ -96,7 +96,7 @@ export function createStudio(canvas){
      const radius=id==='K10Q' ? .615:k6 ? .48:.644;
      if(k6)disk(head,.55,.49,dark,0,0,.618)
      if(id==='D31')box(head,1.23,1.23,.47,dark,0,0,.56,.19);
-     optics(head,0,0,k6 ? .873:.654,radius,id==='D21'||k6||id==='D31'?4:id==='D8Q'?2:8)
+     optics(head,0,0,k6 ? .873:.832,radius,id==='D21'||k6||id==='D31'?4:id==='D8Q'?2:8)
    }
    const board=movable(group(head,0,0,indoor ? .48:.3,'sensor board'),0,0,.89,.1)
    box(board,.85,.84,.06,pcb,0,0,0);
@@ -146,4 +146,5 @@ export function createStudio(canvas){
  }
  return {draw,dispose(){cache.forEach(g=>g.dispose());[white,rim,dark,black,pcb,gold,blue,led,glint].forEach(m=>m.dispose());renderer.dispose()}}
 }
+
 

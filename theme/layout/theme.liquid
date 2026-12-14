@@ -7,14 +7,19 @@
 <link rel="canonical" href="{{ canonical_url }}">
 {{ content_for_header }}
 {{ 'focus.css' | asset_url | stylesheet_tag }}
-<script src="{{ 'focus.js' | asset_url }}" defer></script>
+<script src="{{ 'locale.js' | asset_url }}" defer></script>
+{% if request.page_type == 'index' %}<script defer src="{{ 'cinema.js' | asset_url }}"></script>{% endif %}
 </head>
 <body>
 <a class="skip" href="#main">Skip to content</a>
 <header>
-<a class="brand" href="{{ routes.root_url }}"><svg width="32" height="32" viewBox="0 0 32 32" fill="none" aria-hidden="true"><circle cx="16" cy="16" r="13" stroke="#75eaff" stroke-width="5"/><circle cx="16" cy="16" r="6" fill="currentColor"/><circle cx="21" cy="11" r="3" fill="white"/></svg>ANBIUX</a>
-<nav><a href="{{ routes.root_url }}#spaces">Find a camera</a><a href="{{ routes.root_url }}#cameras">Cameras</a><a href="{{ routes.root_url }}#compare">Compare</a><a href="{{ routes.root_url }}#help">Support</a></nav>
-<a class="bag" href="{{ routes.cart_url }}"><svg width="21" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><path d="M4 7h16l1 15H3L4 7ZM8 10V5a4 4 0 0 1 8 0v5"/></svg>Cart ({{ cart.item_count }})</a>
+<a class="brand" href="{{ routes.root_url }}"><svg width="32" height="32" viewBox="0 0 32 32" fill="none" aria-hidden="true"><circle cx="16" cy="16" r="13" stroke="#ff770f" stroke-width="5"/><circle cx="16" cy="16" r="6" fill="currentColor"/><circle cx="21" cy="11" r="3" fill="white"/></svg>ANBIUX</a>
+<nav><a href="{{ routes.root_url }}#models" data-t="range">Cameras</a><a href="{{ routes.root_url }}#footage">K10Q</a><a href="{{ routes.root_url }}#spaces" data-t="finder">Finder</a><a href="{{ routes.root_url }}#compare" data-t="compare">Compare</a></nav>
+<div class="locale"><select id="uiLang" aria-label="Language">
+<option value="auto">◎ Auto</option><option value="en">English</option><option value="es">Español</option><option value="zh">简体中文</option><option value="de">Deutsch</option><option value="fr">Français</option><option value="pt">Português</option></select>
+{% form 'localization', id: 'marketForm' %}<input type="hidden" name="language_code" value="{{ localization.language.iso_code }}" data-country="{{ localization.country.iso_code }}" data-available="{% for lng in localization.available_languages %}{{ lng.iso_code }} {% endfor %}">{% endform %}
+</div>
+<a class="bag" href="{{ routes.cart_url }}"><svg width="21" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><path d="M4 7h16l1 15H3L4 7ZM8 10V5a4 4 0 0 1 8 0v5"/></svg><span data-t="cart">Cart</span> ({{ cart.item_count }})</a>
 </header>
 <main id="main">{{ content_for_layout }}</main>
 <footer><strong>© {{ 'now' | date: '%Y' }} ANBIUX</strong>

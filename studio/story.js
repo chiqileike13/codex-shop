@@ -1,0 +1,102 @@
+import {gsap} from 'gsap';
+import {ScrollTrigger} from 'gsap/ScrollTrigger';
+import Lenis from 'lenis';
+import {createStudio} from './model.js';
+gsap.registerPlugin(ScrollTrigger);
+const reduced=matchMedia('(prefers-reduced-motion: reduce)');
+let lenis;
+function smooth(){
+ lenis?.destroy();lenis=null;
+ if(!reduced.matches&&!ShopifyDesign()&&matchMedia('(pointer:fine)').matches){
+  lenis=new Lenis({lerp:.135,smoothWheel:true,anchors:true,autoRaf:true});
+  lenis.on('scroll',ScrollTrigger.update)
+ }
+}
+function ShopifyDesign(){return !!window.Shopify?.designMode}
+smooth();
+function mount(scope){
+ const area=scope.querySelector('.motion');
+ if(!area||area.dataset.on)return;
+ area.dataset.on='1';
+ const $=q=>scope.querySelector(q),all=q=>[...scope.querySelectorAll(q)];
+ const cards=all('.model'),steps=all('.motion-steps button'),screen=$('.screen'),track=$('.motion-steps i'),canvas=$('.visual canvas');
+ const still=$('.still'),visual=$('.visual'),copy=$('.narrative'),scene=$('.aura');
+ let studio,card=cards[0],part=-1,tl,trigger,state={},frame;
+ const stops=[0,.255,.53,.755,1],keys=['overview','close','inside','assembly','scene'];
+ const tr=k=>window.anbText?.(k)||k;
+ function describe(){
+  const d=card.dataset,i=Math.max(0,part);
+  const title=[d.id,d.type,d.id==='K5'?'core':'core',d.feature,d.mode==='solar'?'remote':d.mode==='indoor'?'room':'outside'][i];
+  const model=[d.brand,d.id,d.res==='Dual'?'':d.res,d.net].filter(Boolean).join('  ·  ');
+  $('.badge').textContent=i===0?d.brand+'  /  '+d.net:model;
+  $('.narrative h1').textContent=i===0?d.id:tr(title);
+  $('.phrase').textContent=[tr(d.type)+' · '+(d.res==='Dual'?'':d.res+' · ')+tr(d.feature),tr(d.type+'Story'),tr(d.id==='D20'?'partsLite':'parts'),tr(d.feature+'Story'),tr(d.mode==='solar'?'solarStory2':d.mode+'Story')][i];
+  const link=$('.action-buy'),destination=card.querySelector('.internal')||card.querySelector('.market');
+  link.href=destination.href;link.textContent=tr(card.querySelector('.internal')?'details':'amazon')+' ↗';
+  if(i===4&&d.id==='K10Q'){link.href='#footage';link.textContent=tr('watch')+' ↘'}
+  screen.dataset.phase=i;
+  steps.forEach((b,j)=>b.setAttribute('aria-current',String(j===i)))
+ }
+ function render(){
+  frame=0;const t=state.p||0;
+  const next=t<.145?0:t<.365?1:t<.665?2:t<.873?3:4;
+  if(part!==next){part=next;describe()}
+  track.style.transform='scaleX('+t+')';
+  if(studio)studio.draw(state,card.dataset.id);
+ }
+ function schedule(){if(!frame)frame=requestAnimationFrame(render)}
+ function timeline(){
+  trigger?.kill();tl?.kill();
+  state={turn:-.46,tilt:.16,yaw:.09,lift:0,scale:1,explode:0,p:0};
+  tl=gsap.timeline({paused:true,onUpdate:render,defaults:{ease:'power2.inOut'}})
+   .to(state,{turn:.02,lift:.18,scale:1.065,duration:.095},0)
+   .to(state,{turn:.32,tilt:.015,yaw:-.3,lift:card.dataset.id==='K5'?-.28:.65,scale:1.74,duration:.16},.095)
+   .to(state,{turn:-.98,tilt:.24,scale:.735,yaw:0,lift:0,duration:.18},.255)
+   .to(state,{explode:1,duration:.165},.365)
+   .to(state,{turn:-1.23,tilt:.33,duration:.1},.53)
+   .to(state,{explode:0,duration:.135},.63)
+   .to(state,{turn:-.19,tilt:.12,scale:1.025,yaw:.25,duration:.18},.715)
+   .to(state,{turn:.16,scale:.87,lift:.03,yaw:-.05,duration:.105},.895)
+   .to(state,{p:1,ease:'none',duration:1},0)
+   .fromTo($('.orb'),{scale:1,rotation:0},{scale:1.48,rotation:50,duration:.26},0)
+   .to($('.orb'),{scale:.94,rotation:130,duration:.27},.26)
+   .to($('.orb'),{rotation:210,duration:.35},.53)
+   .to(scene,{opacity:1,scale:1,duration:.15},.85)
+   .to($('.orb'),{opacity:0,duration:.15},.85);
+  if(!studio)tl.to(still,{scale:1.19,duration:.24},0).to(still,{scale:1,duration:.3},.24);
+  if(!reduced.matches)trigger=ScrollTrigger.create({trigger:area,start:'top top',end:()=>'+='+Math.round(innerHeight*3.8),pin:screen,scrub:.38,animation:tl,anticipatePin:1,invalidateOnRefresh:true});
+  render()
+ }
+ function go(index){
+   if(trigger){const y=trigger.start+stops[index]*(trigger.end-trigger.start);if(lenis)lenis.scrollTo(y,{duration:.85});else scrollTo({top:y,behavior:'smooth'})}
+   else tl.progress(stops[index]);
+ }
+ function activate(c){
+  card=c;part=-1;still.src=c.querySelector('img').src;still.alt=c.dataset.id;
+  if(trigger){if(lenis)lenis.scrollTo(trigger.start,{immediate:true});else scrollTo({top:trigger.start,behavior:'instant'})}
+  else area.scrollIntoView({behavior:'instant'});
+  timeline();ScrollTrigger.refresh();lenis?.resize();
+ }
+ try{studio=createStudio(canvas);studio.draw({turn:-.46,tilt:.16,scale:1,explode:0,yaw:0,lift:0},card.dataset.id);visual.classList.add('webgl')}catch(error){studio=null;console.warn('Product photo fallback',error.message)}
+ timeline();
+ steps.forEach((btn,i)=>btn.onclick=()=>go(i));
+ cards.forEach(c=>c.querySelectorAll('button').forEach(b=>b.onclick=()=>activate(c)))
+ all('[data-filter]').forEach(b=>b.onclick=()=>{
+  all('[data-filter]').forEach(a=>a.setAttribute('aria-pressed',String(b===a)))
+  cards.forEach(c=>c.hidden=!(b.dataset.filter==='all'||b.dataset.filter===c.dataset.mode||b.dataset.filter==='outdoor'&&c.dataset.mode==='solar'));
+  ScrollTrigger.refresh();lenis?.resize()
+ })
+ const range=$('.house input'),places=all('.places button'),pins=all('.pin'),matches=all('.match');
+ if(range)range.oninput=()=>$('.house').style.setProperty('--divide',range.value+'%');
+ function pick(j){matches.forEach((m,i)=>{m.hidden=i!==j;places[i].setAttribute('aria-pressed',String(i===j));pins[i].setAttribute('aria-pressed',String(i===j))})}
+ places.forEach((b,i)=>b.onclick=pins[i].onclick=()=>pick(i));pick(0);
+ function reset(){smooth();timeline();ScrollTrigger.refresh()}
+ function language(){describe();schedule()}
+ addEventListener('resize',schedule);addEventListener('anbiux-language',language);reduced.addEventListener('change',reset);
+ const video=$('#footage video'),watch=new IntersectionObserver(([entry])=>{if(!entry.isIntersecting)video.pause()});watch.observe(video);
+ area.cleanup=()=>{watch.disconnect();removeEventListener('resize',schedule);removeEventListener('anbiux-language',language);reduced.removeEventListener('change',reset);trigger?.kill();tl.kill();studio?.dispose();cancelAnimationFrame(frame)};
+}
+mount(document);
+document.addEventListener('shopify:section:load',e=>mount(e.target));
+document.addEventListener('shopify:section:unload',e=>e.target.querySelector('.motion')?.cleanup?.());
+
