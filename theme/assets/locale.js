@@ -69,3 +69,43 @@ if(mode==='auto')auto();else apply(mode);
 document.addEventListener('shopify:section:load',()=>paint(lang));
 addEventListener('hashchange',()=>setTimeout(()=>paint(lang),50))
 })();
+
+// Studio preferences
+;(()=>{
+ const root=document.documentElement, picker=document.querySelector('#palettePicker'),toggle=document.querySelector('#paletteToggle'),menu=document.querySelector('#paletteMenu')
+ const ids=['prussian','klein','rose','mint']
+ const labels={
+ zh:['语言','主题色','普鲁士蓝 · 雾灰','克莱因蓝 · 松花黄','马尔斯绿 · 玫瑰粉','蒂芙尼蓝 · 奶酪','自动匹配'],
+ en:['Language','Theme','Prussian blue · Mist','Klein blue · Yellow','Teal · Rose','Tiffany blue · Cream','Automatic'],
+ es:['Idioma','Tema','Azul de Prusia · Niebla','Azul Klein · Amarillo','Verde azulado · Rosa','Turquesa · Crema','Automático'],
+ de:['Sprache','Farben','Preußischblau · Nebel','Kleinblau · Gelb','Petrol · Rosa','Türkis · Creme','Automatisch'],
+ fr:['Langue','Thème','Bleu de Prusse · Brume','Bleu Klein · Jaune','Sarcelle · Rose','Turquoise · Crème','Automatique'],
+ pt:['Idioma','Tema','Azul da Prússia · Névoa','Azul Klein · Amarelo','Verde-azulado · Rosa','Turquesa · Creme','Automático']}
+ const choices=ids.map(id=>{
+   const b=document.createElement('button');b.type='button';b.dataset.swatch=id
+   b.innerHTML='<i></i><span></span>';menu.append(b)
+   b.onclick=()=>{activate(id);try{localStorage.setItem('anbiux-palette',id)}catch{}close();toggle.focus()}
+   return b
+ })
+ function activate(id){
+  root.dataset.palette=ids.includes(id)?id:'prussian'
+  choices.forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.swatch===root.dataset.palette)))
+ }
+ function translate(){
+   const lang=root.lang, t=labels[lang]||labels.en
+   document.querySelector('#themeLabel').textContent=t[1]
+   document.querySelector('#langLabel').textContent=t[0]
+   document.querySelector('#langCode').textContent=lang==='zh'?'中文':lang.toUpperCase()
+   const s=document.querySelector('#uiLang')
+   s.options[0].textContent='◎ '+t[6];s.setAttribute('aria-label',t[0]+' / Language')
+   choices.forEach((b,i)=>b.lastChild.textContent=t[i+2])
+ }
+ function close(){menu.hidden=true;toggle.setAttribute('aria-expanded','false')}
+ toggle.onclick=()=>{if(!menu.hidden)return close();menu.hidden=false;toggle.setAttribute('aria-expanded','true')}
+ document.addEventListener('click',e=>{if(!picker.contains(e.target))close()})
+ document.addEventListener('focusin',e=>{if(!picker.contains(e.target))close()})
+ document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!menu.hidden){close();toggle.focus()}})
+ let id=root.dataset.palette
+ try{if(!window.Shopify?.designMode)id=localStorage.getItem('anbiux-palette')||id}catch{}
+ activate(id);translate();addEventListener('anbiux-language',translate)
+})()

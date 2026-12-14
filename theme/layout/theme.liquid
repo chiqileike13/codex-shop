@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="{{ request.locale.iso_code }}">
+<html data-palette="{{ settings.palette | default: 'prussian' }}" lang="{{ request.locale.iso_code }}">
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <title>{{ page_title | escape }} · {{ shop.name | escape }}</title>
@@ -15,7 +15,10 @@
 <header>
 <a class="brand" href="{{ routes.root_url }}"><svg width="32" height="32" viewBox="0 0 32 32" fill="none" aria-hidden="true"><circle cx="16" cy="16" r="13" stroke="#ffe76f" stroke-width="5"/><circle cx="16" cy="16" r="6" fill="currentColor"/><circle cx="21" cy="11" r="3" fill="white"/></svg>ANBIUX</a>
 <nav><a href="{{ routes.root_url }}#models" data-t="range">Cameras</a><a href="{{ routes.root_url }}#footage">K10Q</a><a href="{{ routes.root_url }}#spaces" data-t="finder">Finder</a><a href="{{ routes.root_url }}#compare" data-t="compare">Compare</a></nav>
-<div class="locale"><select id="uiLang" aria-label="Language">
+<div id="palettePicker">
+<button id="paletteToggle" type="button" aria-controls="paletteMenu" aria-expanded="false"><i></i><span id="themeLabel">Theme</span>⌄</button>
+<div id="paletteMenu" hidden></div></div>
+<div class="locale"><svg width="17" height="17" viewBox="0 0 24 24" stroke="currentColor" fill="none" stroke-width="1.6" aria-hidden="true"><circle cx="12" cy="12" r="10"/><ellipse cx="12" cy="12" rx="4.4" ry="10"/><path d="M2 12h20"/></svg><span id="langLabel">Language</span><b id="langCode"></b>⌄<select id="uiLang" aria-label="Language">
 <option value="auto">◎ Auto</option><option value="en">English</option><option value="es">Español</option><option value="zh">简体中文</option><option value="de">Deutsch</option><option value="fr">Français</option><option value="pt">Português</option></select>
 {% form 'localization', id: 'marketForm' %}<input type="hidden" name="language_code" value="{{ localization.language.iso_code }}" data-country="{{ localization.country.iso_code }}" data-available="{% for lng in localization.available_languages %}{{ lng.iso_code }} {% endfor %}">{% endform %}
 </div>

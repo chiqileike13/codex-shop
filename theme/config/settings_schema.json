@@ -1,3 +1,39 @@
-[{"name":"theme_info","theme_name":"ANBIUX Focus","theme_version":"7.1.0","theme_author":"ANBIUX","theme_documentation_url":"https://help.shopify.com/en/manual/online-store/themes","theme_support_url":"https://anbiux.com/pages/contact"}]
-
-
+[
+  {
+    "name": "theme_info",
+    "theme_name": "ANBIUX Focus",
+    "theme_version": "8.0.0",
+    "theme_author": "ANBIUX",
+    "theme_documentation_url": "https://help.shopify.com/en/manual/online-store/themes",
+    "theme_support_url": "https://anbiux.com/pages/contact"
+  },
+  {
+    "name": "Brand",
+    "settings": [
+      {
+        "id": "palette",
+        "type": "select",
+        "label": "Default colour palette",
+        "default": "prussian",
+        "options": [
+          {
+            "value": "prussian",
+            "label": "Prussian blue / Mist"
+          },
+          {
+            "value": "klein",
+            "label": "Klein blue / Yellow"
+          },
+          {
+            "value": "rose",
+            "label": "Teal / Rose"
+          },
+          {
+            "value": "mint",
+            "label": "Tiffany blue / Cream"
+          }
+        ]
+      }
+    ]
+  }
+]
