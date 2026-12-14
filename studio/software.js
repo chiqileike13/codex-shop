@@ -22,11 +22,11 @@ function environment(name){
   const sky=gaussian(y-.82,.18)
   const glint=gaussian(x+.42+.09*y,.055)*gaussian(y-.16,.73)
   const gloss=key*29+soft*25+strip*78+sky*36+edge*21+glint*21
-  // A broad diffuser, two narrow strip boxes and a negative fill card.
+  // A broad diffuser, two narrow strip boxes for reflective trim.
   const box=(a,w,k)=>1/(1+Math.exp((Math.abs(a)-w)/k))
   const panel=box(x+.39+.18*y,.105,.018)*box(y-.16,.52,.04)
   const rimBox=box(x-.77+.13*y,.048,.012)*box(y-.12,.78,.06)
-  const flag=gaussian(x-.36+.26*y,.22)*gaussian(y+.10,.69)
+  
   const lip=gaussian(x+.91,.04)*gaussian(y,.59)
   let R,G,B
   if(name==='ABS'||name==='silicone'){

@@ -96,6 +96,13 @@ export function createStudio(canvas){
  }
  function antenna(sign,x,y,z,h){
    const g=movable(group(root,sign*x,y,z,'antenna'),sign*.64,.27,-.27,.13)
+   // Moulded antenna foot and recessed pivot, kept together in the exploded pose.
+   ball(g,.088,.09,.088,white,0,.004,0)
+   if(x>.9){
+    disk(g,.088,.19,white,-sign*.072,.004,0).rotation.z=Math.PI/2
+    disk(g,.049,.012,gasket,sign*.028,.004,0).rotation.z=Math.PI/2
+    disk(g,.037,.014,white,sign*.031,.004,0).rotation.z=Math.PI/2
+   }
    disk(g,.069,h,white,0,h/2,0,true);ball(g,.069,.074,.069,white,0,h,0)
    disk(g,.088,.217,white,0,.11,0,true);disk(g,.076,.023,gasket,0,.231,0,true);disk(g,.08,.045,white,0,.254,0,true)
  }
@@ -125,7 +132,7 @@ export function createStudio(canvas){
        ring(base,.988,.006,gasket,0,.865,0).rotation.x=Math.PI/2;const lid=movable(group(base,0,1.045,0,'top cap'),0,.43,0,.04)
        disk(lid,.801,.134,white,0,0,0,true);disk(lid,.76,.04,gasket,0,-.078,0,true)
        for(let x of [-.51,.51])for(let z of [-.32,.32])disk(lid,.024,.014,rim,x,.066,z,true)
-       disk(base,.962,.042,dark,0,-.15,0,true);disk(base,.941,.041,white,0,-.184,0,true);
+       disk(base,.962,.042,gasket,0,-.15,0,true);disk(base,.941,.041,white,0,-.184,0,true);
      }
      if(!k6){
        for(let sign of [-1,1])antenna(sign,a8 ? .59:1.01,.25,a8?-1.22:-.34,a8?2.16:solar?1.42:id==="A9Q"?1.97:id==="K3"?2.09:1.82)
