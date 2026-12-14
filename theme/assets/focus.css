@@ -305,3 +305,8 @@ header{gap:0 9px;padding-inline:4%}header .bag{font-size:0;min-width:auto}.bag s
 @media(prefers-reduced-motion:reduce){.look img{transition:none}}
 
 
+.orb-origin{position:absolute;left:71%;top:48%;width:min(41vw,61svh);aspect-ratio:1;transform:translate(-50%,-50%);z-index:-1}
+.orb{inset:0;translate:none;width:100%}
+.look{display:block;position:relative;overflow:hidden}.look img{position:absolute;width:84%;height:84%;top:8%;left:8%;object-fit:contain}
+body:has(#item .detail) header{position:relative}
+@media(max-width:760px){.orb-origin{left:50%;top:34%;width:min(63vw,30svh)}.screen .orb{inset:0;width:100%}body:has(.motion) nav{font-size:11px}.motion-steps button{font-size:clamp(9px,2.45vw,13px)}}
