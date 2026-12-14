@@ -22,18 +22,24 @@ function environment(name){
   const sky=gaussian(y-.82,.18)
   const glint=gaussian(x+.42+.09*y,.055)*gaussian(y-.16,.73)
   const gloss=key*29+soft*25+strip*78+sky*36+edge*21+glint*21
+  // A broad diffuser, two narrow strip boxes and a negative fill card.
+  const box=(a,w,k)=>1/(1+Math.exp((Math.abs(a)-w)/k))
+  const panel=box(x+.39+.18*y,.105,.018)*box(y-.16,.52,.04)
+  const rimBox=box(x-.77+.13*y,.048,.012)*box(y-.12,.78,.06)
+  const flag=gaussian(x-.36+.26*y,.22)*gaussian(y+.10,.69)
+  const lip=gaussian(x+.91,.04)*gaussian(y,.59)
   let R,G,B
   if(name==='porcelain'||name==='silicone'){
-    const L=94+diff*103+key*32+soft*22+b*48+edge*38+strip*25+y*14+a*12
-    const k=name==='silicone'?.81:1
-    R=(L-12+diff*11)*k;G=(L-5+diff*6)*k;B=(L+18-15*diff+strip*12)*k
+    const L=103+diff*93+key*14+soft*16+b*42+edge*51+y*21+a*7-flag*42
+    const coat=(panel*39+glint*34+rimBox*81+strip*39+lip*54+gaussian(y-.78,.042)*51)*(name==='silicone'?.22:1)
+    R=L-11+diff*13+coat;G=L-4+diff*6+coat;B=L+11-9*diff+coat+strip*11
   }else if(name==='alloy'||name==='reflector'){
     const v=x*.78+y*.69
-    const L=54+diff*53+gloss*1.21+gaussian(v+.52,.088)*113+gaussian(v-.43,.15)*105+gaussian(y+.67,.048)*105+gaussian(v+.74,.02)*75
+    const L=26+panel*84+rimBox*148+lip*109+diff*49+gloss*1.21+gaussian(v+.52,.088)*113+gaussian(v-.43,.15)*105+gaussian(y+.67,.048)*105+gaussian(v+.74,.02)*75
     R=L*.95;G=L;B=L*1.07+9
   }else if(name==='graphite'||name==='rubber'||name==='ink'){
     const f=name==='graphite'?1:name==='ink'?.23:.44
-    const L=(9+diff*17+gloss*.55+glint*17+edge*27)*f
+    const L=(6+diff*12+panel*42+rimBox*88+lip*42+gloss*.47+glint*17+edge*27)*f
     R=L;G=L+2;B=L+6+strip*11
   }else if(name==='optical'){
     const radius=Math.sqrt(x*x+y*y)
@@ -74,7 +80,7 @@ export function software(canvas){
    let v=stores.get(g)
    if(!v){v=new Float32Array(xyz.length*2);stores.set(g,v)}
    const material=obj.material.name,tex=environment(material)
-   const mark=obj.name==='GEO-wordmark';const lens=material==='optical',cell=material==='cell'
+   const shell=material==='porcelain',windowGlass=material==='graphite';const mark=obj.name==='GEO-wordmark';const lens=material==='optical',cell=material==='cell'
    for(let i=0,k=0;i<xyz.length;i+=3,k+=6){
      let x=xyz[i],y=xyz[i+1],z=xyz[i+2]
      v[k]=W/2+(x*M[0]+y*M[4]+z*M[8]+M[12])*unit
@@ -105,6 +111,15 @@ export function software(canvas){
          const ax=t*v[A+3]+u*v[B+3]+w*v[C+3],ay=t*v[A+4]+u*v[B+4]+w*v[C+4]
          nx[p]=ax*127;ny[p]=ay*127
          let value=tex[((127.5+ay*127.4)|0)*256+((127.5+ax*127.4)|0)]
+         if(shell||windowGlass){
+           // Vary the studio reflection across planar faces and the cylindrical body.
+           const h=(l-W*.5)/unit,k=(H*.5-j)/unit
+           const d=ax+.21*ay+.16*h+.09*k-.09*z
+           const streak=Math.max(0,1-Math.abs(d+.16)*8)
+           const falloff=Math.max(-1,Math.min(1,k*.48+h*.2))
+           const shine=(windowGlass?48:28)*streak*streak+falloff*(windowGlass?13:22)
+           value=0xff000000|clamp((value&255)+shine)|(clamp((value>>8&255)+shine)<<8)|(clamp((value>>16&255)+shine*1.06)<<16)
+         }
          if(cell||lens||mark){
            const U=t*xyz[A/2]+u*xyz[B/2]+w*xyz[C/2],V=t*xyz[A/2+1]+u*xyz[B/2+1]+w*xyz[C/2+1]
            if(mark){
@@ -116,13 +131,17 @@ export function software(canvas){
            }else if(cell){
              const bars=Math.abs(U*2.7-Math.round(U*2.7)),grid=Math.abs(V*18-Math.round(V*18))
              const spec=Math.max(0,1-Math.abs(U+V*.37+M[12]*.48+M[2]*.36)*4)
-             const L=(bars<.009?34:grid<.12?7:0)+Math.floor(spec*spec*14)
+             const L=(bars<.009?34:grid<.12?7:0)+Math.floor(spec*spec*49)
              value+=L*65793
            }else{
-             const q=U*U+V*V
-             if(q<.013&&ay<.14)value=0xff0d0805;
-             if(q<.065&&V<-.125&&Math.abs(U-.068)<.095&&Math.abs(V+.162-U*.27)<.015)value=0xffb58958;
-             if(q<.08&&Math.abs(V-.108-U*.44)<.019&&Math.abs(U+.046)<.052)value=0xffffeec1
+             const r=Math.hypot(U,V)
+             const bevel=gaussian(r-.88,.025)*44+gaussian(r-.75,.012)*35
+             const iris=gaussian(r-.44,.084)*(1-V)*.72+gaussian(r-.28,.02)*.49
+             const glint=gaussian(ax+.29,.13)*gaussian(ay-.24-.37*ax,.039)*197
+             const film=gaussian(ay+.32-.49*ax,.072)*gaussian(ax-.18,.19)
+             const fade=r<.22?.21:.78
+             const a=glint+bevel
+             value=0xff000000|clamp((value&255)*fade+a+iris*8+film*108)|(clamp((value>>8&255)*fade+a+iris*87+film*51)<<8)|(clamp((value>>16&255)*fade+a+iris*104+film*150)<<16)
            }
          }
          pixels[p]=value

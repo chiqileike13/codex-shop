@@ -57,8 +57,8 @@ function mount(scope){
   state={turn:-.46,tilt:.16,yaw:.09,lift:0,scale:1,explode:0,p:0};
   tl=gsap.timeline({paused:true,onUpdate:render,defaults:{ease:'power2.inOut'}})
    .to(state,{turn:.02,lift:.18,scale:1.065,duration:.095},0)
-   .to(state,{turn:.29,tilt:.08,yaw:-.25,lift:card.dataset.id==='K5'?-.25:card.dataset.id.startsWith('D')?1.05:.75,scale:1.48,duration:.16},.095)
-   .to(state,{turn:-.98,tilt:.24,scale:.735,yaw:0,lift:0,duration:.18},.255)
+   .to(state,{turn:.18,tilt:.045,yaw:-.19,lift:card.dataset.id==='K5'?-.25:card.dataset.id.startsWith('D')?1.05:.75,scale:1.86,duration:.149},.095)
+   .to(state,{turn:-.98,tilt:.24,scale:.735,yaw:0,lift:0,duration:.16},.268)
    .to(state,{explode:1,duration:.165},.365)
    .to(state,{turn:-1.23,tilt:.33,duration:.1},.53)
    .to(state,{explode:0,duration:.135},.63)
