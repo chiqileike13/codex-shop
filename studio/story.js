@@ -1,3 +1,4 @@
+import './optics.js';
 import {gsap} from 'gsap';
 import {ScrollTrigger} from 'gsap/ScrollTrigger';
 import Lenis from 'lenis';
@@ -20,12 +21,12 @@ function mount(scope){
  area.dataset.on='1';
  const $=q=>scope.querySelector(q),all=q=>[...scope.querySelectorAll(q)];
  const cards=all('.model'),steps=all('.motion-steps button'),screen=$('.screen'),track=$('.motion-steps i'),canvas=$('.visual canvas');
- const still=$('.still'),visual=$('.visual'),copy=$('.narrative'),scene=$('.aura');
+ const visual=$('.visual'),scene=$('.aura');let spin=0,drag=null;
  let studio,card=cards[0],part=-1,tl,trigger,state={},frame;
  const stops=[0,.255,.53,.755,1],keys=['overview','close','inside','assembly','scene'];
  const tr=k=>window.anbText?.(k)||k;
  function describe(){
-  const d=card.dataset,i=Math.max(0,part);
+  const d=card.dataset,i=Math.max(0,part);$('.opt-product').textContent=d.id;canvas.setAttribute('aria-label',d.id+' · 3D');
   const title=[d.id,d.type,d.id==='K5'?'core':'core',d.feature,d.mode==='solar'?'remote':d.mode==='indoor'?'room':'outside'][i];
   const model=[d.brand,d.id,d.res==='Dual'?'':d.res,d.net].filter(Boolean).join('  ·  ');
   $('.badge').textContent=i===0?d.brand+'  /  '+d.net:model;
@@ -42,7 +43,7 @@ function mount(scope){
   const next=t<.145?0:t<.365?1:t<.665?2:t<.873?3:4;
   if(part!==next){part=next;describe()}
   track.style.transform='scaleX('+t+')';
-  if(studio)studio.draw(state,card.dataset.id);
+  if(studio)studio.draw({...state,turn:state.turn+spin},card.dataset.id);
  }
  function schedule(){if(!frame)frame=requestAnimationFrame(render)}
  function timeline(){
@@ -64,8 +65,7 @@ function mount(scope){
    .to($('.orb'),{rotation:210,duration:.35},.53)
    .to(scene,{opacity:1,scale:1,duration:.15},.85)
    .to($('.orb'),{opacity:0,duration:.15},.85);
-  if(!studio)tl.to(still,{scale:1.19,duration:.24},0).to(still,{scale:1,duration:.3},.24);
-  if(!reduced.matches)trigger=ScrollTrigger.create({trigger:area,start:'top top',end:()=>'+='+Math.round(innerHeight*3.8),pin:screen,scrub:.38,animation:tl,anticipatePin:1,invalidateOnRefresh:true});
+  if(!reduced.matches)trigger=ScrollTrigger.create({trigger:area,start:'top top',end:()=>'+='+Math.round(innerHeight*3.3),pin:screen,scrub:.38,animation:tl,anticipatePin:1,invalidateOnRefresh:true});
   render()
  }
  function go(index){
@@ -73,12 +73,20 @@ function mount(scope){
    else {tl.progress(stops[index]);render()}
  }
  function activate(c){
-  card=c;part=-1;still.src=c.querySelector('img').src;still.alt=c.dataset.id;
+  card=c;part=-1;spin=0;
   if(trigger){if(lenis)lenis.scrollTo(trigger.start,{immediate:true});else scrollTo({top:trigger.start,behavior:'instant'})}
   else area.scrollIntoView({behavior:'instant'});
-  timeline();ScrollTrigger.refresh();lenis?.resize();
+  timeline();ScrollTrigger.refresh();lenis?.resize();requestAnimationFrame(()=>go(2));
  }
- try{studio=createStudio(canvas);studio.draw({turn:-.46,tilt:.16,scale:1,explode:0,yaw:0,lift:0},card.dataset.id);visual.classList.add('webgl')}catch(error){studio=null;console.warn('Product photo fallback',error.message)}
+ studio=createStudio(canvas);
+ visual.classList.add('live-model');
+ canvas.onpointerdown=e=>{drag={x:e.clientX,a:spin};canvas.setPointerCapture(e.pointerId)};
+ canvas.onpointermove=e=>{if(drag){spin=drag.a+(e.clientX-drag.x)*.011;schedule()}};
+ canvas.onpointerup=canvas.onpointercancel=()=>{drag=null};
+ canvas.ondblclick=()=>{spin=0;schedule()};
+ canvas.onkeydown=e=>{if(e.key==='ArrowRight'||e.key==='ArrowLeft'){e.preventDefault();spin+=e.key==='ArrowRight' ? .24:-.24;schedule()}};
+ $('.spin-reset').onclick=()=>{spin=0;schedule()};
+ $('.breakdown').onclick=()=>go(2);
  timeline();
  steps.forEach((btn,i)=>btn.onclick=()=>go(i));
  cards.forEach(c=>c.querySelectorAll('button').forEach(b=>b.onclick=()=>activate(c)))

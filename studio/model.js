@@ -51,10 +51,10 @@ export function createStudio(canvas){
    disk(face,.15,.065,black,u,v,.077);ring(face,.116,.018,rim,u,v,.112);
    disk(face,.102,.05,i%2?led:white,u,v,.119);disk(face,.043,.01,gold,u,v,.148)
   }
-  const barrel=movable(group(base,0,0,.12,'lens barrel'),0,0,main?2.75:1.1,.02)
+  const barrel=movable(group(base,0,0,.12,'lens barrel'),0,0,main?2.92:1.1,.02)
   disk(barrel,.483,.18,black,0,0,0);ring(barrel,.432,.025,rim,0,0,.093);
   disk(barrel,.38,.12,dark,0,0,.09);ring(barrel,.33,.018,blue,0,0,.16)
-  const glass=movable(group(base,0,0,.28,'front glass'),0,0,main?3.65:1.4);
+  const glass=movable(group(base,0,0,.28,'front glass'),0,0,main?3.99:1.4);
   ball(glass,.303,.303,.103,blue,0,0,0);ball(glass,.237,.237,.09,black,0,0,.038)
   ball(glass,.087,.048,.018,glint,-.085,.095,.121);ball(glass,.045,.045,.018,led,.091,-.09,.122)
  }
@@ -67,12 +67,12 @@ export function createStudio(canvas){
    if(root)scene.remove(root);root=group(scene);moves=[];model=id
    const solar=id.startsWith('D'),indoor=id==='K5',k6=id==='K6Q',a8=id==='A8',single=['A8','K3','D31','D21'].includes(id),dual=!single&&!indoor
    const base=movable(group(root,0,0,0,'housing'),0,.86,-.45,.14);
-   head=movable(group(root,0,-.64,0,'tilting head'),0,-.24,0);
+   head=movable(group(root,0,-.79,0,'tilting head'),0,-.24,0);
    if(indoor){
      disk(base,.97,1.15,white,0,.38,0,true);ball(base,.97,.91,.97,white,0,.9,0);
      disk(base,.97,.53,white,0,-.5,0,true);disk(base,.96,.06,dark,0,-.218,0,true);
      disk(base,.165,.045,rim,0,-.48,.965);disk(base,.135,.05,white,0,-.48,.975)
-     head.position.y=.83;moves.find(m=>m[0]===head)[1].y=.83;box(head,1.34,1.39,.4,dark,0,0,.84,.19);
+     head.position.y=.83;moves.find(m=>m[0]===head)[1].y=.83;ball(head,.714,.735,.249,dark,0,0,.81);
      optics(head,0,0,1.052,.58,2)
    }else{
      const bracket=movable(group(root,0,.31,-1.32,'wall plate'),0,.37,-1.12,.06);
@@ -101,7 +101,7 @@ export function createStudio(canvas){
        }else{
          const face=movable(group(base,0,.48,1.14,'upper window'),0,0,.49,.24);
          const angled=id==='A9Q';
-         face.rotation.x=angled ? .23:0;
+         face.rotation.x=angled ? .16:0;if(angled){face.position.z=1.21;moves[moves.length-1][1].z=1.21}
          box(base,1.43,.94,.6,white,0,.48,.815,.135);
          if(id==='D20'){disk(face,.24,.15,dark,0,.43,-.03);disk(face,.17,.07,black,0,.43,.051)}
          for(let x of [-.585,.585])for(let y of [-.35,.35])disk(face,.034,.032,rim,x,y,.027)
@@ -115,9 +115,9 @@ export function createStudio(canvas){
      for(let sign of [-1,1]){
        const fork=movable(group(base,.846*sign,-.49,.015,'side pivot'),.46*sign,-.18,0,.08)
        box(fork,.18,.93,.83,white,0,0,0,.086)
-       disk(fork,.41,.18,white,0,-.36,0).rotation.y=Math.PI/2
-       disk(fork,.137,.195,rim,0,-.36,0).rotation.y=Math.PI/2
-       disk(fork,.094,.20,white,0,-.36,0).rotation.y=Math.PI/2
+       disk(fork,.41,.18,white,0,-.36,0).rotation.set(0,0,Math.PI/2)
+       disk(fork,.137,.195,rim,0,-.36,0).rotation.set(0,0,Math.PI/2)
+       disk(fork,.094,.20,white,0,-.36,0).rotation.set(0,0,Math.PI/2)
      }
      ball(head,.848,.86,.862,k6||id==='D31'?dark:white,0,0,0);
      for(let j=-2;j<=2;j++)box(head,.041,.132,.046,dark,j*.091,-.711,.435,.018)
@@ -128,12 +128,12 @@ export function createStudio(canvas){
      if(id==='D31')box(head,1.23,1.23,.47,dark,0,0,.56,.19);
      optics(head,0,0,k6 ? .873:.832,radius,id==='D21'||k6||id==='D31'?4:id==='D8Q'?0:(a8||id==='D20')?6:8)
    }
-   const board=movable(group(head,0,0,indoor ? .48:.3,'sensor board'),0,0,.89,.1)
+   const board=movable(group(head,0,0,indoor ? .48:.3,'sensor board'),0,0,indoor?1.05:.94,.1)
    box(board,.85,.84,.06,pcb,0,0,0);
    box(board,.42,.42,.068,black,0,0,.04);
    box(board,.28,.28,.045,blue,0,0,.09);
    for(let i=0;i<8;i++)for(const s of [-1,1])box(board,.04,.074,.012,gold,(i-3.5)*.087,s*.338,.035,.003)
-   const chip=movable(group(head,0,0,.01,'processor'),0,-.04,-1.58,.11);
+   const chip=movable(group(head,0,0,.01,'processor'),0,-.16,-1.97,.11);
    box(chip,.72,.7,.055,pcb,0,0,0);box(chip,.42,.42,.08,dark,0,0,.06);
    for(let j=0;j<6;j++)box(chip,.03,.14,.018,gold,(j-2.5)*.09,.245,.05)
    if(id!=='D20'){

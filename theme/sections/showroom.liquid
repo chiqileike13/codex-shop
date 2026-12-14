@@ -3,18 +3,31 @@
  <div class="screen">
   <div class="aura" aria-hidden="true"></div>
   <div class="orb-origin"><div class="orb" aria-hidden="true"><i></i></div></div>
-  <div class="visual"><canvas aria-label="3D camera"></canvas><img class="still" src="{{ 'series-12.webp' | asset_url }}" width="900" height="900" alt="K10Q"></div>
+  <div class="visual"><canvas tabindex="0" aria-label="3D camera"></canvas></div>
   <div class="topline"><span>ANBIUX &nbsp; / &nbsp; <span data-t="series"></span></span><a href="#models" data-t="skip"></a></div>
   <div class="narrative">
    <span class="badge"></span>
    <h1>K10Q</h1>
    <p class="phrase"></p>
-   <div class="actions"><a class="primary action-buy" href="#models" data-t="details"></a><a href="#models" data-t="range"></a></div>
+   <div class="actions"><a class="primary action-buy" href="#models" data-t="details"></a><button class="breakdown" data-t="disassemble"></button><a href="#optics" data-t="opticLink"></a></div>
   </div>
+  <div class="manual-view"><button class="spin-reset" data-t="rotateHint"></button></div>
   <div class="note" data-t="concept"></div>
   <div class="motion-steps"><i></i>
   {% assign stages = 'overview,close,inside,assembly,scene' | split: ',' %}
   {% for st in stages %}<button data-t="{{ st }}"></button>{% endfor %}
+  </div>
+ </div>
+</section>
+<section class="optic" id="optics" aria-label="Optics" hidden>
+ <div class="opt-pin">
+  <div class="opt-top"><span>ANBIUX / <b class="opt-product">K10Q</b> / OPTICS</span><a href="#models" data-t="skip"></a></div>
+  <canvas aria-hidden="true"></canvas>
+  <div class="opt-copy"><div class="opt-label"></div><h2></h2><p></p></div>
+  <div class="opt-foot">
+    <div class="opt-track"><i></i></div>
+    <div class="opt-steps">{% for n in (1..7) %}<button>{{ n }}</button>{% endfor %}</div>
+    <div class="opt-note" data-t="concept"></div>
   </div>
  </div>
 </section>
