@@ -61,6 +61,8 @@ function environment(name){
 export function software(canvas){
  const ctx=canvas.getContext('2d',{alpha:true})
  canvas.dataset.engine='cpu'
+ const superSurface=document.createElement('canvas'),superCtx=superSurface.getContext('2d')
+
  let ratio=1,buffer,depth,W,H,pixels,nx,ny,finished
  const stamp=document.createElement('canvas');stamp.width=320;stamp.height=64
  const brush=stamp.getContext('2d');brush.fillStyle='white';brush.font='bold 56px Arial';brush.textAlign='center';brush.fillText('ANBIUX',160,53)
@@ -155,12 +157,22 @@ export function software(canvas){
    }
  }
  return {getPixelRatio:()=>ratio,setPixelRatio:r=>ratio=r,setSize(w,h){
-   W=canvas.width=Math.max(1,Math.floor(w*ratio));H=canvas.height=Math.max(1,Math.floor(h*ratio))
+   W=Math.max(1,Math.floor(w*ratio));H=Math.max(1,Math.floor(h*ratio))
+   const outputScale=Math.min(devicePixelRatio,ratio)
+   canvas.width=Math.floor(w*outputScale);canvas.height=Math.floor(h*outputScale)
+   if(W>canvas.width){superSurface.width=W;superSurface.height=H}
    buffer=ctx.createImageData(W,H);depth=new Float32Array(W*H);pixels=new Uint32Array(buffer.data.buffer);nx=new Int8Array(W*H);ny=new Int8Array(W*H)
  },render(scene,camera,hq){finished=hq;
    scene.updateMatrixWorld(true);buffer.data.fill(0);depth.fill(-Infinity)
    const unit=H/(camera.top-camera.bottom)
    scene.traverseVisible(obj=>{if(obj.isMesh)mesh(obj,unit)})
-   contact(unit);ctx.putImageData(buffer,0,0)
+   contact(unit);
+   if(W>canvas.width){
+     superCtx.putImageData(buffer,0,0)
+     ctx.globalCompositeOperation='copy'
+     ctx.imageSmoothingEnabled=true
+     ctx.imageSmoothingQuality='high'
+     ctx.drawImage(superSurface,0,0,canvas.width,canvas.height)
+   }else ctx.putImageData(buffer,0,0)
  },dispose(){buffer=depth=null}}
 }

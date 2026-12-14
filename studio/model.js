@@ -110,7 +110,7 @@ export function createStudio(canvas){
        const housing=disk(base,.985,h,white,0,.995-h/2,0,true);
        if(['K3','D8Q','D21','D31'].includes(id))housing.name='GEO-wordmark';
        if(h<1.15)disk(base,.932,1.18-h,gasket,0,.995-h-(1.18-h)/2,0,true);
-       ring(base,.986,.006,gasket,0,.865,0).rotation.x=Math.PI/2;const lid=movable(group(base,0,1.045,0,'top cap'),0,.43,0,.04)
+       ring(base,.988,.006,gasket,0,.865,0).rotation.x=Math.PI/2;const lid=movable(group(base,0,1.045,0,'top cap'),0,.43,0,.04)
        disk(lid,.801,.134,white,0,0,0,true);disk(lid,.76,.04,gasket,0,-.078,0,true)
        for(let x of [-.51,.51])for(let z of [-.32,.32])disk(lid,.024,.014,rim,x,.066,z,true)
        disk(base,.962,.042,dark,0,-.15,0,true);disk(base,.941,.041,white,0,-.184,0,true);
@@ -220,7 +220,7 @@ export function createStudio(canvas){
   }
   if(!renderer)return;const w=canvas.clientWidth,h=canvas.clientHeight;if(!w||!h)return;
   const ratio=hq?Math.min(3,1560/Math.max(w,h)):Math.min(1.5,720/Math.max(w,h))
-  if(renderer.getPixelRatio()!==ratio||canvas.width!==Math.floor(w*ratio)||canvas.height!==Math.floor(h*ratio)){
+  if(renderer.getPixelRatio()!==ratio||canvas.width!==Math.floor(w*Math.min(ratio,devicePixelRatio))||canvas.height!==Math.floor(h*Math.min(ratio,devicePixelRatio))){
     renderer.setPixelRatio(ratio);renderer.setSize(w,h,false)
   }
   const v=(innerWidth>760?1.23:1)*(id==="A8"||id==="K3"?1.095:id==="A9Q"?1.05:1)*(1+explode*(id==="K5" ? .43:.12))*(id==='K5'?3.55:id.startsWith('D')?5.35:4.85)/scale*Math.max(1,h/w*.89)
