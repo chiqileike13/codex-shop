@@ -145,7 +145,7 @@ export function createStudio(canvas){
   if(renderer.getPixelRatio()!==ratio||canvas.width!==Math.floor(w*ratio)||canvas.height!==Math.floor(h*ratio)){
     renderer.setPixelRatio(ratio);renderer.setSize(w,h,false)
   }
-  const v=(id==='K5'?3.55:id.startsWith('D')?5.35:4.85)/scale*Math.max(1,h/w*.89)
+  const v=(w>h*.98?1.18:1)*(id==='K5'?3.55:id.startsWith('D')?5.35:4.85)/scale*Math.max(1,h/w*.89)
   camera.top=v/2;camera.bottom=-v/2;camera.right=v*w/h/2;camera.left=-camera.right;
   camera.updateProjectionMatrix();renderer.render(scene,camera)
  }

@@ -310,3 +310,9 @@ header{gap:0 9px;padding-inline:4%}header .bag{font-size:0;min-width:auto}.bag s
 .look{display:block;position:relative;overflow:hidden}.look img{position:absolute;width:84%;height:84%;top:8%;left:8%;object-fit:contain}
 body:has(#item .detail) header{position:relative}
 @media(max-width:760px){.orb-origin{left:50%;top:34%;width:min(63vw,30svh)}.screen .orb{inset:0;width:100%}body:has(.motion) nav{font-size:11px}.motion-steps button{font-size:clamp(9px,2.45vw,13px)}}
+
+@media(min-width:761px){.visual{inset:0 0 0 40%}.visual canvas{mask-image:linear-gradient(transparent,#000 8%,#000 87%,transparent 99%)}.screen[data-phase="1"] .topline a{background:#000026c9;padding:9px;border-radius:15px}}
+.screen[data-phase="1"] .motion-steps{background:linear-gradient(#00002633,#00002680)}
+.screen[data-phase="1"] .note{background:#000026b8;padding:3px}
+.screen[data-phase="1"] .orb-origin{opacity:.83}
+@media(max-width:760px){.visual canvas{mask-image:linear-gradient(transparent,#000 6%,#000 94%,transparent)}}

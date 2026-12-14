@@ -47,6 +47,7 @@ function mount(scope){
  function schedule(){if(!frame)frame=requestAnimationFrame(render)}
  function timeline(){
   trigger?.kill();trigger=null;tl?.kill();
+  gsap.set($(".orb"),{opacity:1});gsap.set(scene,{opacity:0,scale:1.15});
   state={turn:-.46,tilt:.16,yaw:.09,lift:0,scale:1,explode:0,p:0};
   tl=gsap.timeline({paused:true,onUpdate:render,defaults:{ease:'power2.inOut'}})
    .to(state,{turn:.02,lift:.18,scale:1.065,duration:.095},0)
@@ -93,8 +94,14 @@ function mount(scope){
  function reset(){smooth();timeline();ScrollTrigger.refresh()}
  function language(){describe();schedule()}
  addEventListener('resize',schedule);addEventListener('anbiux-language',language);reduced.addEventListener('change',reset);
- const video=$('#footage video'),watch=new IntersectionObserver(([entry])=>{if(!entry.isIntersecting)video.pause()});watch.observe(video);
- area.cleanup=()=>{watch.disconnect();removeEventListener('resize',schedule);removeEventListener('anbiux-language',language);reduced.removeEventListener('change',reset);trigger?.kill();tl.kill();studio?.dispose();cancelAnimationFrame(frame)};
+ const video=$('#footage video');
+ const lazy=new IntersectionObserver(([entry])=>{
+   if(!entry.isIntersecting||!video.dataset.clip||video.src)return;
+   lazy.disconnect();
+   const script=document.createElement('script');script.src=video.dataset.clip;document.head.appendChild(script);
+ },{rootMargin:'400px'});lazy.observe(video);
+ const watch=new IntersectionObserver(([entry])=>{if(!entry.isIntersecting)video.pause()});watch.observe(video);
+ area.cleanup=()=>{watch.disconnect();lazy.disconnect();removeEventListener('resize',schedule);removeEventListener('anbiux-language',language);reduced.removeEventListener('change',reset);trigger?.kill();tl.kill();studio?.dispose();cancelAnimationFrame(frame)};
 }
 mount(document);
 document.addEventListener('shopify:section:load',e=>mount(e.target));

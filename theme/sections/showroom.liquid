@@ -110,8 +110,9 @@
 <section id="footage" class="family">
  <div><div class="chapter">02 &nbsp; / &nbsp; AQB K10Q</div>
  <h2 data-t="real"></h2><p data-t="app"></p><a href="#spaces" data-t="finder"></a></div>
- <video controls playsinline muted preload="none" width="960" height="540" poster="{{ 'k10q-poster.jpg' | asset_url }}" aria-label="K10Q / O-KAM Pro">
- <source src="{{ 'k10q-demo.mp4' | asset_url }}" type="video/mp4"></video>
+ {% if section.settings.film != blank %}{{ section.settings.film | video_tag: controls: true, muted: true, preload: "none", playsinline: true }}{% else %}
+ <video data-clip="{{ 'k10q-film.js' | asset_url }}" controls playsinline muted preload="none" width="960" height="540" poster="{{ 'k10q-poster.jpg' | asset_url }}" aria-label="K10Q / O-KAM Pro">
+ </video>{% endif %}
 </section>
 
 <section id="spaces" class="spaces">
@@ -178,6 +179,11 @@
   "name": "Camera showroom",
   "limit": 1,
   "settings": [
+    {
+      "type": "video",
+      "id": "film",
+      "label": "K10Q video override"
+    },
     {
       "type": "product",
       "id": "item12",
@@ -329,4 +335,3 @@
   ]
 }
 {% endschema %}
-
