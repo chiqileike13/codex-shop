@@ -289,3 +289,4 @@ document.addEventListener('shopify:section:load',e=>mountOptics(e.target));
 document.addEventListener('shopify:section:unload',e=>e.target.querySelector('.optic')?.disposeOptics?.());
 
 
+
