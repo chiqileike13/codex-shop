@@ -72,11 +72,13 @@ function mountOptics(root) {
   const chapters = [
     ['Inside the lens.', 'Scroll to take the optical assembly apart.'],
     ['Layer by layer.', 'Follow the light path from the front glass to the sensor.'],
+    ['Light path.', 'Watch incoming rays bend through the glass and meet at the sensor.'],
     ['The sensor.', 'The sensor sits behind the lens and turns incoming light into an electrical signal.'],
     ['Glass in motion.', 'The lens elements align along a shared optical axis.'],
+    ['Aperture.', 'A smaller opening lets less light through. Scroll to see the blades close and reopen.'],
     ['In focus.', 'The front ring seats against the barrel, completing the assembly.']
   ];
-  const stops = [0,.29,.46,.73,1];
+  const stops = [0,.205,.32,.46,.63,.84,1];
   const tau = Math.PI*2;
   const clamp = n => Math.min(1,Math.max(0,n));
   const ease = (t,a,b) => {const k=clamp((t-a)/(b-a));return k*k*(3-2*k);};
@@ -99,7 +101,8 @@ function mountOptics(root) {
     ctx.beginPath();ctx.arc(0,0,r,0,tau);ctx.arc(0,0,inner,0,tau,true);
     ctx.fillStyle=fill;ctx.fill('evenodd');
   }
-  function draw(t){
+  function draw(progress){
+    const t=progress<.21?progress*.29/.21:progress<.406 ? .29+(progress-.21)*.095/.196:progress<.78 ? .385+(progress-.406)*.57/.374:.955+(progress-.78)*.045/.22;
     const portrait=width<=height;
     const open=ease(t,.01,.29),close=ease(t,.77,.99);
     const tilt=.19+.94*open-.99*close+.055*Math.sin(t*12);
@@ -223,7 +226,41 @@ function mountOptics(root) {
     });
     // Coated protective glass
     glass(bezel+1,88,spin*.25,1-.66*offset(.77,.9));
-    const lock=ease(t,.88,.99);
+    // Light travels from the front element toward a common point on the sensor.
+    const light=ease(progress,.225,.296)*(1-ease(progress,.355,.415));
+    if(light>0){
+      ctx.save();ctx.globalAlpha=light;ctx.globalCompositeOperation='lighter';
+      const x0=back*s,x1=front*s,x2=bezel*s+89;
+      const travel=clamp((progress-.225)/.17);
+      for(let j=-3;j<=3;j++){
+        const y=j*22;
+        ctx.beginPath();ctx.moveTo(x2,y);ctx.lineTo(x1,y);ctx.lineTo(x0,0);
+        ctx.strokeStyle=j===0?'#9aeaff':'#41beffae';ctx.lineWidth=1.6;ctx.stroke();
+        ctx.save();const x=x2+(x0-x2)*travel;ctx.translate(x,y*clamp((x-x0)/(x1-x0)));
+        circle(5,radial(0,0,5,['#ffffff','#56eaff00']));ctx.restore();
+      }
+      ctx.translate(x0,0);circle(30,radial(0,0,30,['#fff','#48caff70','#118dff00']));ctx.restore();
+    }
+    // Aperture blades are a conceptual cross-section, independent of the SKU.
+    const iris=ease(progress,.747,.815)*(1-ease(progress,.882,.953));
+    if(iris>0)face(bezel+2,0,()=>{
+      ctx.globalAlpha=iris;ctx.save();
+      circle(86,null);ctx.clip();
+      const radius=84-63*iris;
+      ctx.rotate(-.85*iris);
+      for(let j=0;j<10;j++){
+        const a=tau/10;
+        ctx.rotate(a);
+        ctx.beginPath();ctx.moveTo(radius,0);
+        ctx.lineTo(radius*Math.cos(a),radius*Math.sin(a));
+        ctx.lineTo(108*Math.cos(a+1),108*Math.sin(a+1));
+        ctx.arc(0,0,108,a+1,1,true);
+        ctx.closePath();ctx.fillStyle=linear(0,0,80,80,['#091321','#415578','#12213e','#5d7292']);
+        ctx.fill();ctx.strokeStyle='#80bfe594';ctx.lineWidth=1;ctx.stroke();
+      }
+      ctx.restore();circle(86,null,'#90d9ff',1.5);
+    });
+    const lock=ease(progress,.915,.99);
     if(lock>0){
       face(bezel+2,0,()=>{
         ctx.shadowColor="#5befff";ctx.shadowBlur=12;
@@ -242,10 +279,10 @@ function mountOptics(root) {
     const t=reduced.matches?stops[manual]:clamp(-box.top/Math.max(1,box.height-height));
     if(t===last)return;
     last=t;
-    let i=t<.135?0:t<.4?1:t<.57?2:t<.82?3:4;
+    const i=t<.106?0:t<.248?1:t<.397?2:t<.535?3:t<.76?4:t<.918?5:6;
     if(i!==chapter){
       chapter=i;
-      el.querySelector('.opt-label').textContent='0'+(i+1)+'  /  05';
+      el.querySelector('.opt-label').textContent='0'+(i+1)+'  /  07';
       el.querySelector('h2').textContent=chapters[i][0];
       el.querySelector('p').textContent=reduced.matches&&i===0?'Choose a stage below to explore the optical assembly.':chapters[i][1];
       buttons.forEach((b,j)=>b.setAttribute('aria-current',String(i===j)));
@@ -413,8 +450,8 @@ function mountCollection(root){
       });
       item.querySelector('.serial span').textContent='0'+(i+1)+'  /  0'+active.length;
     }
-    const phase=run?(f-i+.5):.5;
-    tabs.forEach((tab,j)=>tab.style.setProperty('--fill',String(clamp(f-active.indexOf(items[j])+.5))));
+    const phase=run?f-i+.5:.5;
+    tabs.forEach((tab,j)=>tab.style.setProperty('--fill',String(clamp(f-active.indexOf(items[j])+(i===active.length-1?1:.5)))));
     item.style.setProperty('--lift',((.5-phase)*7)+'%');
     paint(item.dataset.mask,phase);
   }
@@ -427,5 +464,6 @@ function mountCollection(root){
 mountCollection(document);
 document.addEventListener('shopify:section:load',e=>mountCollection(e.target));
 document.addEventListener('shopify:section:unload',e=>e.target.querySelector('#cameras')?.dispose?.());
+
 
 

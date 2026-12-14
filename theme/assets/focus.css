@@ -134,3 +134,9 @@ body:has(.stage){background:#050811;color:#eff5ff}
 }
 @media(prefers-reduced-motion:reduce){.enhanced .lineup{position:relative}}
 
+.optic{height:580svh}
+.enhanced .exhibit p{max-width:100%}
+.exhibit p span{display:inline-block;white-space:nowrap}
+.exhibit p span+span:before{content:"·";color:#7adfff;margin:0 .6em 0 .3em}
+@media(max-width:460px){.opt-steps button{font-size:clamp(10px,2.7vw,13px);letter-spacing:-.02em}.exhibit p span+span:before{margin:0 .18em}}
+@media(prefers-reduced-motion:reduce){.optic{height:auto}}

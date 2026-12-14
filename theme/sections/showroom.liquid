@@ -24,14 +24,14 @@
     <div class="opt-top"><span>ANBIUX &nbsp; / &nbsp; OPTICS</span><a href="#cameras">Skip to cameras ↓</a></div>
     <canvas aria-hidden="true"></canvas>
     <div class="opt-copy">
-      <div class="opt-label">01 &nbsp; / &nbsp; 05</div>
+      <div class="opt-label">01 &nbsp; / &nbsp; 07</div>
       <h2>Inside the lens.</h2>
       <p>Scroll to take the optical assembly apart.</p>
     </div>
     <div class="opt-foot">
       <div class="opt-track"><i></i></div>
       <div class="opt-steps" aria-label="Optical assembly stages">
-        <button>Overview</button><button>Exploded view</button><button>Sensor</button><button>Lens stack</button><button>Focus</button>
+        <button>Overview</button><button>Layers</button><button>Light</button><button>Sensor</button><button>Glass</button><button>Iris</button><button>Focus</button>
       </div>
       <div class="opt-note">Concept illustration · Not model-specific</div>
     </div>
@@ -61,7 +61,7 @@
           <div class="exhibit-copy">
             <div class="serial"><span></span> &nbsp; / &nbsp; {{ s.zone | escape }}</div>
             <h3>{{ s.title | escape }}</h3>
-            <p>{{ s.a | escape }} <b>·</b> {{ s.b | escape }} <b>·</b> {{ s.c | escape }}</p>
+            <p><span>{{ s.a | escape }}</span> <span>{{ s.b | escape }}</span> <span>{{ s.c | escape }}</span></p>
             <div class="cost">{{ camera.price | money_with_currency }} {% unless camera.available %}<small>Sold out</small>{% endunless %}</div>
             <span class="btn">View camera <span>↗</span></span>
           </div>
@@ -178,5 +178,6 @@
   ]
 }
 {% endschema %}
+
 
 
