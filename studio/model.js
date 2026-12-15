@@ -61,11 +61,19 @@ export function createStudio(canvas){
      const pts=[],faces=[],cols=44,rows=30
      for(let j=0;j<=rows;j++)for(let i=0;i<=cols;i++){
        const u=2*i/cols-1,v=j/rows,curve=Math.sqrt(Math.max(0,1-u*u))
-       const rr=r-.068*Math.pow(v,5)*curve-.018*Math.pow(u,10)
+       const rr=r-.049*Math.pow(v,5)*curve-.018*Math.pow(u,10)
        pts.push(sign*rr*Math.cos(u*arc),.5-v*(h+.49*curve),rr*Math.sin(u*arc))
        const k=j*(cols+1)+i
        if(i*j){const a=k-cols-2,b=a+1,c=k-1;faces.push(...(sign>0?[a,b,c,c,b,k]:[a,c,b,c,k,b]))}
      }
+     // Inner skin and a continuous return lip. The far pivot stays visible through the opening.
+     const offset=pts.length/3
+     for(let i=0;i<offset;i++)pts.push(pts[3*i]*.973,pts[3*i+1],pts[3*i+2]*.973)
+     const end=faces.length
+     for(let i=0;i<end;i+=3)faces.push(faces[i]+offset,faces[i+2]+offset,faces[i+1]+offset)
+     const bridge=(a,b)=>faces.push(a,b,a+offset,b,b+offset,a+offset)
+     for(let i=0;i<cols;i++){const bottom=rows*(cols+1)+i;bridge(i,i+1);bridge(bottom+1,bottom)}
+     for(let i=0;i<rows;i++){const p=i*(cols+1);bridge(p+cols+1,p);bridge(p+cols,p+cols*2+1)}
      const mesh=new T.BufferGeometry();mesh.setAttribute('position',new T.Float32BufferAttribute(pts,3));mesh.setIndex(faces);mesh.computeVertexNormals();return mesh
    })
    part(p,g,white,0,0,0)
@@ -205,6 +213,11 @@ export function createStudio(canvas){
      part(foot,geometry('handset',()=>new T.TubeGeometry(phone,14,.011,8,false)),gasket,0,0,0)
      for(let t of [0,1])ball(foot,.019,.017,.009,gasket,...phone.getPoint(t).toArray())
      head.position.y=.802;const tiltSeat=moves.find(m=>m[0]===head);tiltSeat[1].y=.802;tiltSeat[2].set(0,0,.14);const mask=movable(group(head,0,0,0,'indoor face'),0,0,.821,.256)
+     const lower=geometry('window-sill',()=>{
+        const g=new T.CylinderGeometry(.969,.967,.61,72,1,true,-.696,1.392)
+        return g
+     })
+     part(mask,lower,white,0,-.642,0)
      panelFace(mask,1.274,1.559,.618,.37,white,0,-.032,1.008)
      panelFace(mask,1.173,1.456,.579,.082,dark,0,-.032,1.028)
      disk(mask,.558,.053,ink,0,.113,1.046)
@@ -285,9 +298,9 @@ if(angled){face.position.z=1.21;moves[moves.length-1][1].z=1.21}
      }
      for(let sign of [-1,1]){
        const fork=movable(group(base,0,-.65,0,'side pivot'),.59*sign,-.06,0,.04)
-       cheek(fork,sign,k6?.971:triple?.926:.948,k6?.692:id==='D31'?.62:a8?.559:.58,k6?1.055:a8?.94:.969)
+       cheek(fork,sign,k6?.971:triple?.954:.956,k6?.63:id==='D31'?.562:a8?.54:.561,k6?1.055:a8?.94:.969)
      }
-     const seat=lathe(base,'swivel lip',[[.835,-.066],[.914,-.064],[.941,-.039],[.947,.061],[.829,.061],[.835,-.066]],white,0,-.184,0)
+     const seat=lathe(base,'swivel lip',[[.795,-.085],[.89,-.084],[.926,-.061],[.947,.061],[.801,.061],[.795,-.085]],white,0,-.184,0)
      const shell=movable(group(head,0,0,0,'gimbal shell'),0,0,-1.35,.075);
      const edgeAngle=k6?.822:.848
      const shellShape=geometry('open'+edgeAngle,()=>new T.SphereGeometry(.847,96,56,0,Math.PI*2,edgeAngle,Math.PI-edgeAngle));
@@ -387,7 +400,7 @@ if(angled){face.position.z=1.21;moves[moves.length-1][1].z=1.21}
  function draw(state,id,hq=false){
   if(id!==model)build(id)
   const {turn,scale,explode,tilt,lift,yaw}=state;
-  root.rotation.set(tilt,turn,0);head.rotation.y=id==='K5'?0:yaw;
+  root.rotation.set(tilt,turn,0);head.rotation.y=id==='K5'?0:(id==='K6Q'||id==='D31'||id==='A22QQ'?T.MathUtils.clamp(yaw,-.135,.135):yaw);
   // Centre the projected bounds of the side-mounted photovoltaic arrays.
   root.position.x=(id==='D8Q'?-.845:id==='D31'?.822:0)*Math.cos(turn)*(1-explode)
   root.position.y=lift-(solarShift(id)*explode)-(id==='K5' ? .46:id==='D31'||id==='D8Q'?.26:id.startsWith('D')?.56:.105)
