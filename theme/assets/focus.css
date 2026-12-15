@@ -489,32 +489,55 @@ header .locale:focus-within{outline:2px solid var(--accent)}
 .screen[data-phase="4"] .visual canvas{filter:drop-shadow(8px 20px 18px #0005)}
 @media(max-width:760px){.aura{background-image:linear-gradient(0deg,var(--midnight) 37%,transparent 77%),linear-gradient(0deg,#0002,#0005),url(home-dusk.webp)}}
 
-/* White product studio. Keep market and palette controls functional. */
-:root{--paper:#fff;--caption:#515e68}
-.motion,.motion .screen,#models,.model,.model:hover,.model .look,.detail .product-portrait,.option,.optic .opt-pin,.optic,.spaces,#compare,#footage,#help{background:#fff;color:#15191c}
-.motion .screen:before,.motion .screen:after,.motion .aura,.look:before,.optic .opt-pin:before,.optic .opt-pin:after{display:none}
-.model .look img,.model:hover .look img,.motion .screen .visual canvas,.screen[data-phase="4"] .visual canvas{filter:none}
-.model .look img{inset:2%;width:96%;height:96%}
-.model:hover{box-shadow:none;border-color:#b6c3cc}
-.motion .screen :is(.note,.phrase,.topline,.topline a,.motion-steps button),.optic .opt-pin :is(.opt-top,.opt-top a,.opt-steps button,p,small),#models .model-info small{background:none;color:var(--caption);text-shadow:none}
-.motion .screen :is(h1,.actions a:last-child),.opt-pin h2,.opt-pin h3,.detail .product-portrait{color:#101418}
-.screen .badge,.screen .motion-steps button[aria-current=true],.optic .opt-pin .opt-steps button[aria-current=true],.optic .opt-pin .opt-label,#footage a,#help a:not(.btn),.match a,.option strong,.space-title a,.spaces .chapter,#compare .chapter,#footage .chapter{color:var(--text-ink)}
-.screen .badge:before,.screen .motion-steps i,.optic .opt-pin .opt-track i,.optic .opt-pin .opt-top span:before{background:var(--text-ink)}
-.screen .scrub-model::-webkit-slider-thumb{background:var(--text-ink);box-shadow:none}
-.screen .scrub-model::-moz-range-thumb{background:var(--text-ink)}
-.motion .screen .motion-steps,.opt-pin .opt-track,.option,#footage,#compare,#compare :is(td,th,tr),.spaces,#help{border-color:#dce1e5}
-.screen .actions .primary,#help .btn{background:var(--text-ink);color:white;border-color:var(--text-ink)}
-.motion .screen .actions .breakdown,.motion .screen .manual-view :is(.spin-reset,.model-select),.screen .model-select option,#models .look span{background:white;color:#16252e;border:1px solid #cad1d6}
-.screen .actions .breakdown:hover,.screen .manual-view .spin-reset:hover{border-color:#131e26}
-:is(#compare,#help,#footage,.spaces) :is(h2,h3,p,table,th,td,small,.places button,.match,.option){color:#222d36}
-.spaces .places button{border-color:#cad1d6}
-.spaces .places button[aria-pressed=true]{background:var(--text-ink);color:white}
-body:has(.motion) header,body:has(#item .detail) header,body header{background:white;color:#101820;border-color:#e3e7ea;backdrop-filter:none}
-header .brand svg circle:first-child{stroke:var(--text-ink)}
-header #paletteToggle,body header .locale{color:#13202b;border-color:#ccd4da;background:white}
-header #langCode{color:var(--text-ink)}
-#paletteMenu{color:white}
-body:has(.motion),body:has(.motion) footer,body:has(.detail),footer{background:#fff;color:#121820}
-@media(max-width:760px){.motion .screen .visual{inset:14% 0 48%}}
+/* The white sweep belongs to the catalogue image, not its information panel. */
+#models{background:var(--midnight);color:white}
+#models .model{background:color-mix(in srgb,var(--ink) 16%,var(--midnight));border:1px solid #ffffff24;overflow:hidden}
+#models .model-info{background:transparent;color:#fff}
+#models .model-info :is(small,p,.markets){color:#d8e2ed}
+#models :is(.launch,.internal,.chapter){color:var(--accent)}
+#models .categories button{border-color:#ffffff45;color:white}
+#models .categories button[aria-pressed=true]{background:var(--accent);color:var(--midnight);border-color:transparent}
+#models .markets,#models .internal{border-color:#ffffff2b}
+#models .look{background:#fff;isolation:isolate}
+#models .look:before,#models .look:after{display:none}
+#models .look img{inset:2%;width:96%;height:96%;filter:none}
+#models .look:hover img{transform:scale(1.04)}
+#models .look span{background:white;border:1px solid #dbe3e9;color:var(--text-ink)}
+#studio12{height:265vh;position:relative;background:var(--midnight);scroll-margin-top:0}
+.exhibit{position:sticky;top:0;height:100svh;overflow:hidden;display:flex;align-items:center;color:#fff;background:radial-gradient(ellipse 44% 60% at 70% 48%,color-mix(in srgb,var(--ink) 65%,#abc2d0),var(--deep) 65%,transparent),var(--midnight)}
+.specimen{padding-left:6%;width:36%;position:relative;z-index:1}
+.studio-brand{font:13px monospace;color:var(--accent);letter-spacing:.1em;text-transform:uppercase}
+.study-buttons,.study-operations{display:flex;gap:9px;margin-top:4vh}
+.exhibit button{font-weight:500;color:white;border-radius:32px;border:1px solid #ffffff59;padding:12px 21px;font-size:14px}
+.study-buttons button{padding:8px 21px}
+.study-buttons button[aria-pressed=true]{background:white;color:var(--midnight)}
+.study-operations button:first-child{background:var(--accent);color:var(--midnight);border-color:transparent}
+.specimen h2{font-weight:500;line-height:1;letter-spacing:-.076em;font-size:min(10.5vw,16svh);margin:3vh 0 2vh}
+.specimen p{font-size:clamp(18px,1.75vw,34px);color:#dce8f4}
+.study-canvas{position:absolute;inset:7% 1% 10% 35%}
+.study-canvas canvas{width:100%;height:100%;touch-action:pan-y;cursor:grab;filter:drop-shadow(0 16px 19px #0003)}
+[data-state=loading] .study-spinner{position:absolute;top:49%;left:49%;height:24px;width:24px;border:2px solid #ffffff33;border-top-color:var(--accent);border-radius:50%;animation:studyspin .8s linear infinite}
+@keyframes studyspin{to{transform:rotate(1turn)}}
+.study-progress{position:absolute;bottom:5%;left:6%;right:6%;font:13px system-ui;color:#dce5f1}
+.study-progress div{display:flex;justify-content:space-between;gap:14px;margin-top:9px}
+.study-progress input{width:100%;margin:0;accent-color:var(--accent);cursor:ew-resize}
+.study-progress input::-webkit-slider-runnable-track{height:3px;background:#fff5}
+.study-progress input::-webkit-slider-thumb{margin-top:-6px}
+.topline .studio-jump{margin-left:auto;margin-right:28px;pointer-events:auto}
+@media(max-width:900px){.study-operations button{padding:10px 14px}.study-progress{font-size:11px}}
+@media(max-width:760px){
+ .exhibit{display:block;background:radial-gradient(ellipse 100% 45% at 50% 38%,var(--ink),transparent),var(--midnight)}
+ .study-canvas{inset:18% 0 37%}
+ .specimen{width:100%;height:100%;padding:0;pointer-events:none;text-align:center}
+ .specimen button{pointer-events:auto}
+ .studio-brand{position:absolute;top:calc(var(--bar) + 14px);left:0;right:0;font-size:11px}
+ .specimen h2{position:absolute;top:62%;margin:0;left:0;right:0;font-size:7svh}
+ .specimen p{position:absolute;top:70%;left:0;right:0;font-size:16px}
+ .study-buttons,.study-operations{position:absolute;left:0;right:0;justify-content:center;margin:0}
+ .study-buttons{top:16%}.study-operations{top:76%}
+ .study-buttons button{padding:6px 18px;font-size:12px}
+ .study-progress{bottom:4%}
+ .study-progress span:last-child{text-align:right}
+}
+@media(prefers-reduced-motion:reduce){#studio12{height:auto}.exhibit{position:relative}}
 
-.detail :is(summary,p,small,.chapter),#compare .option dt,.optic .opt-note{color:#4d5d69}.detail .btn{background:var(--text-ink);color:white}.model .look:hover img{transform:scale(1.042)}.screen .visual canvas{mask-image:none}.opt-pin .opt-track{background:#d9e0e4}header .locale:focus-within{outline-color:var(--text-ink)}

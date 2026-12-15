@@ -1,3 +1,4 @@
+import './gallery.js';
 import './optics.js';
 import {gsap} from 'gsap';
 import {ScrollTrigger} from 'gsap/ScrollTrigger';
@@ -13,6 +14,7 @@ function smooth(){
   lenis.on('scroll',ScrollTrigger.update)
  }
 }
+Object.defineProperty(window,"anbLenis",{get:()=>lenis,configurable:true});
 function ShopifyDesign(){return !!window.Shopify?.designMode}
 smooth();
 function mount(scope){

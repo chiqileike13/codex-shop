@@ -184,13 +184,13 @@ function mountOptics(root) {
     // Light travels from the front element toward a common point on the sensor.
     const light=ease(progress,.225,.296)*(1-ease(progress,.355,.415));
     if(light>0){
-      ctx.save();ctx.globalAlpha=light;ctx.globalCompositeOperation='source-over';
+      ctx.save();ctx.globalAlpha=light;ctx.globalCompositeOperation='lighter';
       const x0=back*s,x1=front*s,x2=bezel*s+89;
       const travel=clamp((progress-.225)/.17);
       for(let j=-3;j<=3;j++){
         const y=j*22;
         ctx.beginPath();ctx.moveTo(x2,y);ctx.lineTo(x1,y);ctx.lineTo(x0,0);
-        ctx.strokeStyle=j===0?'#126494':'#4682a8b5';ctx.lineWidth=1.6;ctx.stroke();
+        ctx.strokeStyle=j===0?'#9aeaff':'#41beffae';ctx.lineWidth=1.6;ctx.stroke();
         ctx.save();const x=x2+(x0-x2)*travel;ctx.translate(x,y*clamp((x-x0)/(x1-x0)));
         circle(5,radial(0,0,5,['#ffffff','#56eaff00']));ctx.restore();
       }
@@ -219,7 +219,7 @@ function mountOptics(root) {
     if(lock>0){
       face(bezel+2,0,()=>{
         ctx.shadowColor="#5befff";ctx.shadowBlur=12;
-        ctx.strokeStyle="#26749a";ctx.lineWidth=2;
+        ctx.strokeStyle="#77edff";ctx.lineWidth=2;
         ctx.beginPath();ctx.arc(0,0,98,-Math.PI/2,tau*lock-Math.PI/2);ctx.stroke();
         ctx.globalAlpha=Math.sin(lock*Math.PI);
         circle(100+lock*67,null,"#63edff",1.5);
