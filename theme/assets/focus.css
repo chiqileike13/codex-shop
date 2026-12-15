@@ -551,3 +551,6 @@ header .locale:focus-within{outline:2px solid var(--accent)}
 header .go-study{color:var(--accent);font-weight:700}
 @media(max-width:760px){#studio12 .study-progress{bottom:6%}#studio12 .study-buttons{top:max(16%,110px)}#studio12 .study-canvas{top:max(20%,142px)}}
 @media(max-width:450px){header nav{font-size:11px;gap:4px;padding:0}}
+
+html:has(#studio12) #studio12{scroll-margin-top:calc(-1 * var(--bar))}
+@media(max-width:760px){#studio12 .study-progress{bottom:9%}#studio12 .study-operations{top:75%}#studio12 .study-progress input{width:100%;max-width:none;padding:0}}

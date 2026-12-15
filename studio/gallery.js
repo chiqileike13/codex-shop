@@ -60,14 +60,14 @@ function travel(i,k){
   return [0,k===41?-2:-4,k===24?10:k<=37?5:k===40?1:0,.18]
  }
  if([21,22,25,26,43].includes(k))return [0,7,-58,.11]
- if([33,36,37,38].includes(k))return [0,-32,k===33?1:k===36?-46:k===37?-20:5,.22]
+ if([33,36,37,38].includes(k))return [0,-32,k===33?1:k===36?-52:k===37?-27:5,.22]
  if([39,40,24].includes(k))return [0,-32,0,.23]
  if(k===31||k===32||k===27)return [0,31,k===32?-16:0,.18]
  if(k===30||k===41)return [0,31,17,.19]
  const lower=[2,4,6,8,10,12,14,16,17,28,34,35].includes(k)
  const stack=lower?[2,6,8,10,12,16,14,4,28]:[1,5,7,9,11,15,13,3,20,18]
  const j=stack.indexOf(k)
- const dz=j<0?41:54+j*5.8
+ const dz=j<0?41:53+j*6.4
  return [0,(lower?-32:31)-(lower?.026:.21)*dz,dz,.08]
 }
 function build(i,meshes){
@@ -87,7 +87,10 @@ function build(i,meshes){
   add(socket,new T.SphereGeometry(1,44,24),'optical',0,0,.223*r).scale.set(.69*r,.69*r,.31*r)
  }
  for(const [k,geo]of meshes.entries()){
-  const g=mount(k);add(g,geo,classify(i,k),0,0,0)
+  const g=mount(k)
+  // Separate coplanar face sheets along their respective optical axes.
+  const offset=i?(k===34?1.12:k===0?1.04:0):0
+  add(g,geo,classify(i,k),0,-offset*(k===0?.216:.027),offset)
   if(!i&&classify(i,k)==='reflector'){
    geo.computeBoundingBox();const c=geo.boundingBox.getCenter(new T.Vector3()),r=geo.boundingBox.getSize(new T.Vector3()).x*.52
    const z=c.z+.19
@@ -129,8 +132,8 @@ function init(scope){
   if(ren.getPixelRatio()!==r||cvs.width!==Math.floor(w*Math.min(r,devicePixelRatio))||cvs.height!==Math.floor(h*Math.min(r,devicePixelRatio))){ren.setPixelRatio(r);ren.setSize(w,h)}
   for(const [g,[a,b,c,d]] of stage.moves){const f=T.MathUtils.smoothstep(t,d,1);g.position.set(a*f,b*f,c*f)}
   stage.root.rotation.set(.134+.12*t,spin-.37-.59*t,0)
-  stage.root.position.set((idx?14:1)*t,idx?-11:0,0)
-  const span=idx?Math.max(246+110*t,(190+123*t)*h/w):Math.max(24+11*t,(28+11*t)*h/w)
+  stage.root.position.set((idx?14:1)*t,idx?-11:.65,0)
+  const span=idx?Math.max(246+110*t,(190+123*t)*h/w):Math.max(25+13*t,(28+11*t)*h/w)
   ren.render(scene,{top:span/2,bottom:-span/2},hq)
  }
  function refresh(){
