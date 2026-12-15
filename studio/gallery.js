@@ -1,8 +1,8 @@
 import * as T from 'three'
 import {software} from './software.js'
-import {gsap} from 'gsap'
-import {ScrollTrigger} from 'gsap/ScrollTrigger'
-gsap.registerPlugin(ScrollTrigger)
+
+
+
 const dataCache=[]
 async function readParts(i,src){
  if(!window['anbStudy'+i])await new Promise((resolve,reject)=>{
@@ -115,7 +115,7 @@ function init(scope){
  const el=scope.querySelector('#studio12')
  if(!el||el.cleanup12)return
  const cvs=el.querySelector('canvas'),ren=software(cvs),btns=[...el.querySelectorAll('button')],bar=el.querySelector('input'),scene=new T.Scene()
- let idx=0,stage,spin=0,t=0,timer,drag,frame,revision=0,observer,trigger,active=false
+ let idx=0,stage,spin=0,t=0,timer,drag,frame,revision=0,observer,active=false
  const reduced=matchMedia('(prefers-reduced-motion: reduce)')
  function translate(){
  const words=texts[document.documentElement.lang]||texts.en
@@ -150,16 +150,24 @@ function init(scope){
   }catch(e){dataCache[n]=null;el.dataset.state='error';console.warn(e)}
  }
  function set(v){t=v;bar.value=Math.round(v*1000);refresh()}
- const anim={v:0}
- if(!reduced.matches)trigger=ScrollTrigger.create({trigger:el,start:'top top',end:'bottom bottom',scrub:.28,animation:gsap.to(anim,{paused:true,ease:'none',v:1,onUpdate:()=>set(anim.v)})})
- function seek(v,instant=false){
-  if(!trigger){set(v);return}
-  const y=trigger.start+(trigger.end-trigger.start)*v
-  if(window.anbLenis)window.anbLenis.scrollTo(y,{immediate:instant,duration:.91})
-  else window.scrollTo({top:y,behavior:instant?'instant':'smooth'})
-  if(instant){ScrollTrigger.update();trigger.getTween()?.progress(1);set(v)}
+ // Read the live sticky bounds after the preceding pinned chapters finish laying out.
+ function scrollPose(){
+  if(reduced.matches)return
+  const box=el.getBoundingClientRect(),d=box.height-el.firstElementChild.offsetHeight
+  const p=Math.min(1,Math.max(0,-box.top/Math.max(1,d)))
+  if(Math.abs(p-t)>.0001)set(p)
  }
- observer=new IntersectionObserver(list=>{if(!active&&list[0].isIntersecting){active=true;choose(idx)}},{rootMargin:'600px'})
+ function seek(v,instant=false){
+  if(reduced.matches){set(v);return}
+  const box=el.getBoundingClientRect()
+  const y=window.scrollY+box.top+v*(box.height-el.firstElementChild.offsetHeight)
+  if(window.anbLenis)window.anbLenis.scrollTo(y,{immediate:instant,duration:.9})
+  else window.scrollTo({top:y,behavior:instant?'instant':'smooth'})
+  if(instant)set(v)
+ }
+ addEventListener('scroll',scrollPose,{passive:true});addEventListener('resize',scrollPose)
+ requestAnimationFrame(scrollPose)
+ observer=new IntersectionObserver(list=>{if(!active&&list[0].isIntersecting){active=true;scrollPose();choose(idx)}},{rootMargin:'600px'})
  observer.observe(el)
  btns.forEach((b,k)=>b.onclick=()=>k<2?choose(k):seek(k===2?1:0))
  bar.oninput=()=>seek(+bar.value/1000,true)
@@ -169,7 +177,7 @@ function init(scope){
  cvs.onkeydown=e=>{if(['ArrowLeft','ArrowRight'].includes(e.key)){spin+=e.key==='ArrowLeft'?-.2:.2;refresh();e.preventDefault()}}
  cvs.ondblclick=()=>{spin=0;refresh()}
  translate();addEventListener('anbiux-language',translate);addEventListener('resize',refresh)
- el.cleanup12=()=>{revision++;observer.disconnect();trigger?.kill();clearTimeout(timer);cancelAnimationFrame(frame);removeEventListener('anbiux-language',translate);removeEventListener('resize',refresh);ren.dispose()}
+ el.cleanup12=()=>{revision++;observer.disconnect();removeEventListener("scroll",scrollPose);removeEventListener("resize",scrollPose);clearTimeout(timer);cancelAnimationFrame(frame);removeEventListener('anbiux-language',translate);removeEventListener('resize',refresh);ren.dispose()}
 }
 init(document)
 document.addEventListener('shopify:section:load',e=>init(e.target))
