@@ -517,3 +517,4 @@ header #langCode{color:var(--text-ink)}
 body:has(.motion),body:has(.motion) footer,body:has(.detail),footer{background:#fff;color:#121820}
 @media(max-width:760px){.motion .screen .visual{inset:14% 0 48%}}
 
+.detail :is(summary,p,small,.chapter),#compare .option dt,.optic .opt-note{color:#4d5d69}.detail .btn{background:var(--text-ink);color:white}.model .look:hover img{transform:scale(1.042)}.screen .visual canvas{mask-image:none}.opt-pin .opt-track{background:#d9e0e4}header .locale:focus-within{outline-color:var(--text-ink)}
