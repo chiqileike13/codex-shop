@@ -59,12 +59,12 @@ function mount(scope){
   state={turn:initial,tilt:.095,yaw:({A8:-.73,A13:-.61,D20:-.41,D21:-.55,D8Q:-.39}[id]??.08),lift:0,scale:1,explode:0,p:0};
   tl=gsap.timeline({paused:true,onUpdate:render,defaults:{ease:'power2.inOut'}})
    .to(state,{turn:initial*.46,yaw:-initial*.2,lift:.12,scale:1.065,duration:.095},0)
-   .to(state,{turn:.18,tilt:.045,yaw:-.19,lift:card.dataset.id==='K5'?-.25:card.dataset.id.startsWith('D')?1.05:.75,scale:1.61,duration:.149},.095)
+   .to(state,{turn:.18,tilt:.045,yaw:-.137,lift:card.dataset.id==='K5'?-.25:card.dataset.id.startsWith('D')?1.05:.75,scale:1.61,duration:.149},.095)
    .to(state,{turn:-1.04,tilt:.245,scale:.735,yaw:0,lift:0,duration:.16},.268)
    .to(state,{explode:1,ease:"sine.inOut",duration:.18},.35)
    .to(state,{turn:-1.19,tilt:.31,duration:.084},.53)
    .to(state,{explode:0,ease:"sine.inOut",duration:.158},.614)
-   .to(state,{turn:-.08,tilt:.12,scale:.98,yaw:.25,duration:.18},.715)
+   .to(state,{turn:-.08,tilt:.12,scale:.98,yaw:.14,duration:.18},.715)
    .to(state,{turn:initial*.73,tilt:.085,scale:.84,lift:-.04,yaw:-initial*.38,duration:.105},.895)
    .to(state,{p:1,ease:'none',duration:1},0)
    .fromTo($('.orb'),{scale:1,rotation:0},{scale:1.48,rotation:50,duration:.26},0)
@@ -134,6 +134,7 @@ function mount(scope){
 mount(document);
 document.addEventListener('shopify:section:load',e=>mount(e.target));
 document.addEventListener('shopify:section:unload',e=>e.target.querySelector('.motion')?.cleanup?.());
+
 
 
 
