@@ -183,7 +183,7 @@ export function createStudio(canvas){
        for(let i=0;i<=128;i++){
         const y=-.146+1.959*i/128
         const r=.966*Math.sqrt(1-Math.pow(Math.max(0,y-.906)/.908,2))
-        const dy=Math.max(0,Math.abs(y-.77)-.171)
+        const dy=Math.max(0,y-.941)
         const gap=Math.asin(Math.min(.98,Math.sqrt(Math.max(0,.612**2-dy*dy))/r))
         for(let j=0;j<=n;j++){
          const phi=gap+(Math.PI*2-2*gap)*j/n
@@ -204,7 +204,7 @@ export function createStudio(canvas){
      const phone=new T.QuadraticBezierCurve3(new T.Vector3(-.04,-.117,1.01),new T.Vector3(-.03,-.186,1.01),new T.Vector3(.038,-.208,1.01))
      part(foot,geometry('handset',()=>new T.TubeGeometry(phone,14,.011,8,false)),gasket,0,0,0)
      for(let t of [0,1])ball(foot,.019,.017,.009,gasket,...phone.getPoint(t).toArray())
-     head.position.y=.802;const tiltSeat=moves.find(m=>m[0]===head);tiltSeat[1].y=.802;tiltSeat[2].set(0,0,.14);const mask=movable(group(head,0,0,0,'indoor face'),0,0,.957,.13)
+     head.position.y=.802;const tiltSeat=moves.find(m=>m[0]===head);tiltSeat[1].y=.802;tiltSeat[2].set(0,0,.14);const mask=movable(group(head,0,0,0,'indoor face'),0,0,.821,.256)
      panelFace(mask,1.274,1.559,.618,.37,white,0,-.032,1.008)
      panelFace(mask,1.173,1.456,.579,.082,dark,0,-.032,1.028)
      disk(mask,.558,.053,ink,0,.113,1.046)
@@ -269,7 +269,7 @@ export function createStudio(canvas){
          const face=movable(group(base,0,.48,1.14,'upper window'),0,0,.49,.24);
          const angled=id==='A9Q';
          face.rotation.x=angled ? .21:0;
-         if(id==='K10Q')face.scale.set(.96,1.045,1)
+         if(id==='K10Q')face.scale.set(.953,1.043,1)
          if(angled)face.scale.set(.94,.914,1)
 if(angled){face.position.z=1.21;moves[moves.length-1][1].z=1.21}
          box(base,1.43,.94,.6,white,0,.48,.81,.164);
@@ -397,7 +397,7 @@ if(angled){face.position.z=1.21;moves[moves.length-1][1].z=1.21}
     const delay=d
     const t=T.MathUtils.clamp((explode-delay)/(end-delay),0,1)
     const f=t*t*(3-2*t)
-    object.position.copy(start).addScaledVector(move,f);if(label.includes('fastener'))object.rotation.z=f*Math.PI*3
+    object.position.copy(start).addScaledVector(move,f);if(id==='K5'&&label.includes('memory slot'))object.position.z+=T.MathUtils.smoothstep(explode,.311,.583)*.644;if(label.includes('fastener'))object.rotation.z=f*Math.PI*3
   }
   if(!renderer)return;const w=canvas.clientWidth,h=canvas.clientHeight;if(!w||!h)return;
   const ratio=hq?Math.min(3,1560/Math.max(w,h)):Math.min(1.5,720/Math.max(w,h))
