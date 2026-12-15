@@ -310,8 +310,8 @@ if(angled){face.position.z=1.21;moves[moves.length-1][1].z=1.21}
      const seal=movable(group(head,0,0,edgeZ+.06,'retainer'),0,0,.652,.203)
      const trim=k6||id==='D31'?dark:white
      disk(seal,edge-.013,.116,trim,0,0,-.009)
-     disk(seal,edge-.055,.138,trim,0,0,.068)
-     ring(seal,edge-.073,.012,trim,0,0,.135)
+     disk(seal,edge-.055,k6||id==='D31'?.084:.138,trim,0,0,k6||id==='D31'?.026:.068)
+     if(!k6&&id!=='D31')ring(seal,edge-.073,.012,trim,0,0,.135)
      const fascia=movable(group(head,0,0,0,'face insert'),0,0,.785,.193)
      for(let j=-2;j<=2;j++)box(shell,.035,.128,.024,black,j*.092,-.687,.504-j*j*.009,.011).rotation.x=-.91
      if(triple){
