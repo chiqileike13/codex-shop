@@ -309,9 +309,9 @@ if(angled){face.position.z=1.21;moves[moves.length-1][1].z=1.21}
      ring(shell,edge,.014,k6?dark:white,0,0,edgeZ)
      const seal=movable(group(head,0,0,edgeZ+.06,'retainer'),0,0,.652,.203)
      const trim=k6||id==='D31'?dark:white
-     disk(seal,edge+.012,.125,trim,0,0,0)
-     disk(seal,edge-.02,.141,trim,0,0,.078)
-     ring(seal,edge-.036,.014,trim,0,0,.15)
+     disk(seal,edge-.013,.116,trim,0,0,-.009)
+     disk(seal,edge-.055,.138,trim,0,0,.068)
+     ring(seal,edge-.073,.012,trim,0,0,.135)
      const fascia=movable(group(head,0,0,0,'face insert'),0,0,.785,.193)
      for(let j=-2;j<=2;j++)box(shell,.035,.128,.024,black,j*.092,-.687,.504-j*j*.009,.011).rotation.x=-.91
      if(triple){
@@ -400,7 +400,7 @@ if(angled){face.position.z=1.21;moves[moves.length-1][1].z=1.21}
  function draw(state,id,hq=false){
   if(id!==model)build(id)
   const {turn,scale,explode,tilt,lift,yaw}=state;
-  root.rotation.set(tilt,turn,0);head.rotation.y=id==='K5'?0:(id==='K6Q'||id==='D31'||id==='A22QQ'?T.MathUtils.clamp(yaw,-.135,.135):yaw);
+  root.rotation.set(tilt,turn,0);head.rotation.y=id==='K5'?0:T.MathUtils.clamp(yaw,-.17,.17);
   // Centre the projected bounds of the side-mounted photovoltaic arrays.
   root.position.x=(id==='D8Q'?-.845:id==='D31'?.822:0)*Math.cos(turn)*(1-explode)
   root.position.y=lift-(solarShift(id)*explode)-(id==='K5' ? .46:id==='D31'||id==='D8Q'?.26:id.startsWith('D')?.56:.105)
