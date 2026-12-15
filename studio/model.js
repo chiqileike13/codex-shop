@@ -10,12 +10,14 @@ export function createStudio(canvas){
  function finish(name,color,metalness,roughness){
    const m=new T.MeshStandardMaterial({color,metalness,roughness});m.name=name;return m
  }
- const white=finish('ABS',0xf3f3f1,0,.54),rim=finish('alloy',0xabb1bd,1,.26)
+ const white=finish('ABS',0xfafaf8,0,.49),rim=finish('alloy',0xabb1bd,1,.26)
  const dark=finish('graphite',0x22242a,0,.27),black=finish('rubber',0x101117,0,.52)
  const pcb=finish('board',0x123c39,0,.42),gold=finish('brass',0xb3995f,1,.26)
  const blue=finish('sensor',0x264996,0,.2),glassMat=finish('optical',0x10214a,0,.075)
  const led=finish('emitter',0xffdf80,0,.27),glint=finish('reflector',0xdedfe8,1,.14)
  const cellMat=finish('cell',0x101c33,0,.22),ink=finish('ink',0x080a10,0,.15),gasket=finish('silicone',0x959faa,0,.5)
+ const domeLens=finish('diffuser',0xfffbea,0,.21),clearLens=finish('opal',0xf3f5f7,0,.18)
+ for(const m of [domeLens,clearLens]){m.transparent=true;m.opacity=.43;m.depthWrite=false}
  const cache=new Map(), geometry=(k,fn)=>{if(!cache.has(k))cache.set(k,fn());return cache.get(k)};
  let root,moves=[],head,model;
  function group(parent,x=0,y=0,z=0,name='assembly'){
@@ -50,9 +52,33 @@ export function createStudio(canvas){
  }
  function ring(p,r,w,m,x,y,z){return part(p,geometry('t'+r+':'+w,()=>new T.TorusGeometry(r,w,8,r>.25?64:24)),m,x,y,z)}
  function movable(obj,x,y,z,delay=0){moves.push([obj,obj.position.clone(),new T.Vector3(x,y,z),delay,obj.name]);return obj}
+ function lathe(p,name,points,mat,x=0,y=0,z=0){
+   return part(p,geometry(name,()=>new T.LatheGeometry(points.map(a=>new T.Vector2(...a)),96)),mat,x,y,z)
+ }
+ // Doubly curved pivot covers, rounded at the bottom and rolled in at the edges.
+ function cheek(p,sign,r,arc,h){
+   const g=geometry('cheek'+[sign,r,arc,h],()=>{
+     const pts=[],faces=[],cols=44,rows=30
+     for(let j=0;j<=rows;j++)for(let i=0;i<=cols;i++){
+       const u=2*i/cols-1,v=j/rows,curve=Math.sqrt(Math.max(0,1-u*u))
+       const rr=r-.068*Math.pow(v,5)*curve-.018*Math.pow(u,10)
+       pts.push(sign*rr*Math.cos(u*arc),.5-v*(h+.49*curve),rr*Math.sin(u*arc))
+       const k=j*(cols+1)+i
+       if(i*j){const a=k-cols-2,b=a+1,c=k-1;faces.push(...(sign>0?[a,b,c,c,b,k]:[a,c,b,c,k,b]))}
+     }
+     const mesh=new T.BufferGeometry();mesh.setAttribute('position',new T.Float32BufferAttribute(pts,3));mesh.setIndex(faces);mesh.computeVertexNormals();return mesh
+   })
+   part(p,g,white,0,0,0)
+   const axle=disk(p,.119,.116,gasket,sign*(r-.079),-.389,0);axle.rotation.z=Math.PI/2
+ }
+ function strut(p,a,b,r,mat=white){
+   const A=new T.Vector3(...a),B=new T.Vector3(...b),mid=A.clone().lerp(B,.5)
+   const rod=disk(p,r,A.distanceTo(B),mat,...mid.toArray(),true)
+   rod.quaternion.setFromUnitVectors(new T.Vector3(0,1,0),B.sub(A).normalize())
+ }
  function optics(p,x,y,z,r,n,main=true){
   const inset=main&&['D8Q','D31','D20','A22QQ'].includes(model)
-  const glassScale=main?({K5:.73,K6Q:.75,A13:.78,A8:.79,D21:.72,K3:.82,A9Q:.79,K10Q:.88}[model]||1):1
+  const glassScale=main?({K5:.79,K6Q:.86,A13:.78,A8:.79,D21:.72,K3:.82,A9Q:.79,K10Q:.88}[model]||1):1
   const travel=d=>main?d/r:d/.33
 
   const base=group(p,x,y,z,'optics');base.scale.setScalar(r);
@@ -66,8 +92,9 @@ export function createStudio(canvas){
   if(isK10){
     // Rounded inserts follow the three lamp centres on each side.
     for(const side of [-1,1]){
-      box(face,.347,.594,.062,ink,.71*side,0,.075,.03)
-      for(const end of [-1,1])disk(face,.174,.062,ink,.71*side,end*.296,.075)
+      const curve=new T.CatmullRomCurve3([-.31,0,.31].map(t=>new T.Vector3((.724-.76*t*t)*side,t,.045)))
+      const tube=part(face,geometry('lightCurve'+side,()=>new T.TubeGeometry(curve,18,.166,24,false)),ink,0,0,0);tube.scale.z=.52
+      for(const t of [-.31,.31])ball(face,.166,.166,.087,ink,.651*side,t,.023)
     }
     box(face,.308,.346,.062,ink,0,-.706,.075,.03)
     for(const side of [-1,1])disk(face,.173,.062,ink,.154*side,-.706,.075)
@@ -78,7 +105,7 @@ export function createStudio(canvas){
    if(main&&model==='K5'){u=i ? .71:-.71;v=0}
    if(main&&model==='A8'){u=(i<4?-1:1)*(i%4===0||i%4===3?.56:.68);v=(i%4-1.5)*.29}
    if(main&&model==='D20'){u=(i<3?-.67:.67);v=(i%3-1)*.39}
-   if(isK10){const coords=[[-.71,.29],[-.71,0],[-.71,-.29],[.71,.29],[.71,0],[.71,-.29],[-.15,-.706],[.15,-.706]];[u,v]=coords[i]}
+   if(isK10){const coords=[[-.71,.29],[-.71,0],[-.71,-.29],[.71,.29],[.71,0],[.71,-.29],[-.15,-.706],[.15,-.706]];[u,v]=coords[i];if(i<6)u=Math.sign(u)*(v===0?.724:.651)}
    if(main&&model==='A13'){
      if(i<3){u=(i-1)*.329;v=.665}
      else {u=i<6?-.695:.695;v=.12-(i%3)*.272}
@@ -100,7 +127,7 @@ export function createStudio(canvas){
   for(const item of [glass,barrel,cover])item.scale.setScalar(glassScale)
   if(inset||glassScale<1)disk(face,.433,.036,black,0,0,.023)
   if(main&&model==='D20'){
-    disk(face,.266,.09,black,0,-.39,.085);ball(face,.241,.241,.05,dark,0,-.39,.133)
+    disk(face,.242,.09,black,0,-.445,.085);ball(face,.221,.221,.05,dark,0,-.445,.133)
   }
   if(main&&model==='D21')disk(face,.066,.055,gasket,0,.8,.065)
   if(main&&model==='K6Q'){
@@ -129,7 +156,7 @@ export function createStudio(canvas){
    disk(h,.72,.21,rim,0,0,.136);ring(h,.56,.076,glint,0,0,.24)
    disk(h,.52,.072,clear?gasket:led,0,0,.236)
    disk(h,.3,.07,clear?dark:white,0,0,.289)
-   box(h,.24,.24,.06,clear?gasket:led,0,0,.329,.023)
+   box(h,.24,.24,.06,clear?gasket:led,0,0,.329,.023);ball(h,.831,.831,.256,clear?clearLens:domeLens,0,0,.189)
  }
  function antenna(sign,x,y,z,h){
    const g=movable(group(root,sign*x,y,z,'antenna'),sign*.64,.27,-.27,.13)
@@ -140,53 +167,70 @@ export function createStudio(canvas){
     disk(g,.049,.012,gasket,sign*.028,.004,0).rotation.z=Math.PI/2
     disk(g,.037,.014,white,sign*.031,.004,0).rotation.z=Math.PI/2
    }
-   if(x<.9)box(g,.31,.155,.154,white,-sign*.106,.036,0,.054);disk(g,.069,h,white,0,h/2,0,true);ball(g,.069,.074,.069,white,0,h,0)
+   if(x<.9){box(g,.403,.169,.196,white,-sign*.146,.036,0,.074);disk(g,.083,.331,white,0,.23,0,true)};disk(g,.069,h,white,0,h/2,0,true);ball(g,.069,.074,.069,white,0,h,0)
    disk(g,.088,.217,white,0,.11,0,true);disk(g,.076,.023,gasket,0,.231,0,true);disk(g,.08,.045,white,0,.254,0,true)
  }
  function build(id){
    if(root)scene.remove(root);root=group(scene);moves=[];model=id
    const solar=id.startsWith('D'),indoor=id==='K5',k6=id==='K6Q',a8=id==='A8'||id==='A13',triple=id==='A22QQ',single=['A13','A8','K3','D31','D21'].includes(id),dual=!single&&!indoor
-   const base=movable(group(root,0,0,0,'housing'),0,.86,-.45,.14);
+   const base=movable(group(root,0,0,0,'housing'),0,indoor?.64:.78,0,.23);
    head=movable(group(root,0,k6?-1.095:id==='D31'?-.98:triple?-1.015:-1.045,0,'tilting head'),0,-.24,0);
    if(indoor){
      disk(base,.97,1.11,white,0,.403,0,true);ball(base,.97,.91,.97,white,0,.905,0)
      const foot=movable(group(root,0,-.60,0,'call button pedestal'),0,-.78,0,.12)
-     disk(foot,.986,.82,white,0,0,0,true).name='GEO-call-label'
+     lathe(foot,'flared foot',[[0,-.414],[.925,-.414],[.966,-.404],[.989,-.378],[.992,-.335],[.957,.36],[.95,.398],[.932,.411],[0,.411]],white).name='GEO-call-label'
      disk(foot,.962,.068,dark,0,.425,0,true);disk(foot,.948,.045,gasket,0,-.415,0,true)
-     box(foot,.194,.302,.077,gasket,0,-.17,.965,.038)
-     box(foot,.168,.28,.08,white,0,-.17,.974,.04)
-     box(foot,.035,.117,.012,gasket,0,-.17,1.014,.006).rotation.z=.61
-     head.position.y=.802;const tiltSeat=moves.find(m=>m[0]===head);tiltSeat[1].y=.802;tiltSeat[2].set(0,-.46,.545)
-     panelFace(head,1.254,1.572,.609,.466,white,0,-.047,1.001)
-     panelFace(head,1.153,1.466,.567,.092,ink,0,-.049,1.014)
-     disk(head,.544,.056,black,0,.101,1.036)
-     optics(head,0,.101,1.061,.51,2)
+     panelFace(foot,.169,.286,.084,.036,gasket,0,-.164,.99)
+     panelFace(foot,.15,.263,.074,.034,white,0,-.164,.998)
+     const phone=new T.QuadraticBezierCurve3(new T.Vector3(-.04,-.117,1.01),new T.Vector3(-.03,-.186,1.01),new T.Vector3(.038,-.208,1.01))
+     part(foot,geometry('handset',()=>new T.TubeGeometry(phone,14,.011,8,false)),gasket,0,0,0)
+     for(let t of [0,1])ball(foot,.019,.017,.009,gasket,...phone.getPoint(t).toArray())
+     head.position.y=.802;const tiltSeat=moves.find(m=>m[0]===head);tiltSeat[1].y=.802;tiltSeat[2].set(0,-.42,1.14)
+     panelFace(head,1.274,1.559,.618,.37,white,0,-.032,1.008)
+     panelFace(head,1.173,1.456,.579,.082,dark,0,-.032,1.028)
+     disk(head,.558,.053,ink,0,.113,1.046)
+     optics(head,0,.113,1.095,.538,2)
    }else{
-     const bracket=movable(group(root,0,.31,-1.32,'wall plate'),0,.37,-1.12,.06);
-     box(bracket,1.35,1.29,.18,white,0,0,0,.085)
-     if(a8||id==='A9Q'){bracket.position.z=-2.04;moves.find(m=>m[0]===bracket)[1].z=-2.04;box(bracket,.67,.65,1.65,white,0,.36,.615,.199)}
-     if(id==='K10Q'||id==='K3')for(const x of [-.51,.51])for(const y of [-.43,.43])box(bracket,.102,.229,.017,gasket,x,y,.094,.008)
-
-     box(bracket,.64,.49,.87,white,0,0,.46,.11);
-     for(const x of [-.51,.51])for(const y of [-.43,.43])screw(bracket,x,y,.099,.067);
+     const reach=a8?(id==='A13'?2.28:2.52):id==='A9Q'?1.84:id==='K10Q'?1.72:1.57
+     const bracket=movable(group(root,0,.361,-reach,'wall plate'),0,0,-1.22,.01)
+     panelFace(bracket,1.306,1.274,.181,.178,white,0,0,.089)
+     for(const x of [-.5,.5])for(const y of [-.414,.414]){
+        panelFace(bracket,.119,.223,.057,.016,gasket,x,y,.099)
+        screw(bracket,x,y-.036,.105,.047)
+     }
+     if(a8||id==='A9Q'){
+       const long=reach-.814
+       const path=new T.Shape()
+       path.moveTo(0,-.411);path.lineTo(0,.548);path.lineTo(long,.548);path.lineTo(long,.24)
+       path.bezierCurveTo(long*.52,.229,.36,.104,.137,-.366);path.closePath()
+       const arm=part(bracket,geometry('mouldedArm'+long,()=>new T.ExtrudeGeometry(path,{depth:.51,bevelSegments:6,bevelSize:.051,bevelThickness:.051})),white,.255,0,.091)
+       arm.rotation.y=-Math.PI/2
+       box(bracket,.682,.866,.227,white,0,.066,.158,.109)
+       box(bracket,.677,.413,.427,white,0,.351,long,.144)
+     }else{
+       const level=k6?.379:.075
+       box(bracket,.626,k6?.341:.453,reach-.73,white,0,level,(reach-.73)/2+.079,.132)
+       box(bracket,.789,.686,.249,white,0,level,.13,.117)
+       box(bracket,.732,.512,.283,white,0,level,reach-.914,.12)
+     }
      if(a8||id==='A9Q'){const dome=movable(group(base,0,0,0,'moulded dome'),0,.59,-.11,.18);part(dome,geometry('a8-top',()=>new T.SphereGeometry(1,64,32,0,2*Math.PI,0,Math.PI*.5)),white,0,.21,0).scale.y=id==='A9Q'?.855:1.03;disk(base,1,.39,white,0,.07,0,true)
-       disk(dome,1.004,.017,gasket,0,.241,0,true);disk(base,1.018,.041,white,0,-.115,0,true)}
+       disk(dome,1.002,.009,gasket,0,.263,0,true);disk(base,1.013,.034,white,0,-.115,0,true);if(a8){const pts=Array.from({length:49},(_,i)=>new T.Vector3(0,.21+1.03*Math.sin(i*Math.PI/48),Math.cos(i*Math.PI/48)));part(dome,geometry('mould-seam',()=>new T.TubeGeometry(new T.CatmullRomCurve3(pts),64,.006,8,false)),gasket,0,0,0)}}
      else{
-       const h=id==='K3'?1.16:id==='D31' ? .94:id==='D21'?.92:1.15
-       const housing=disk(base,.985,h,white,0,h/2-.155,0,true);
+       const h=id==='K3'?1.093:id==='D31' ? .872:id==='D21'?.86:id==='K10Q'?1.103:id==='D20'?1.229:1.15
+       const housing=lathe(base,'case'+h,[[.619,-h/2+.03],[.628,-h/2],[.95,-h/2],[.981,-h/2+.025],[.985,-h/2+.07],[.985,h/2-.055],[.979,h/2-.02],[.939,h/2],[.62,h/2],[.619,-h/2+.03]],white,0,h/2-.155,0);
        if(['K3','D8Q','D21','D31'].includes(id))housing.name='GEO-wordmark';
        
-       if(!solar&&id!=='K3')ring(base,.985,.005,gasket,0,.86,0).rotation.x=Math.PI/2;const lid=movable(group(base,0,h-.102,0,'top cap'),0,.43,0,.04)
-       disk(lid,.665,.154,white,0,0,0,true);disk(lid,.61,.04,gasket,0,-.078,0,true)
+       if(!solar&&id!=='K3')ring(base,.985,.005,gasket,0,.86,0).rotation.x=Math.PI/2;const lid=movable(group(base,0,h-.077,0,'top cap'),0,solar?1.04:.52,0,.015)
+       disk(lid,.665,.154,white,0,0,0,true);disk(lid,.585,.04,gasket,0,-.078,0,true)
        for(let x of [-.51,.51])for(let z of [-.32,.32])disk(lid,.024,.014,rim,x,.066,z,true)
        disk(base,.962,.042,gasket,0,-.15,0,true);disk(base,.941,.041,white,0,-.184,0,true);
      }
      if(!k6){
-       for(let sign of [-1,1])antenna(sign,a8?.59:1.01,.25,a8?-1.82:id==='D8Q'?-.7:-.34,a8?2.16:id==='D31'?1.94:id==='D8Q'?(sign===1?1.28:1.81):solar?1.42:id==='A9Q'?2.06:id==='K3'?2.09:1.83)
+       for(let sign of [-1,1])antenna(sign,a8?.587:1.031,.294,a8?(-reach+.294):id==='D8Q'?-.438:-.252,a8?2.16:id==='D31'?1.94:id==='D8Q'?(sign===1?1.28:1.81):solar?1.42:id==='A9Q'?2.06:id==='K3'?2.09:1.83)
      }
      if(dual){
        if(triple){
-         disk(base,1.039,.83,dark,0,.45,0,true);disk(base,1.136,.21,white,0,.915,0,true)
+         disk(base,1.039,.79,dark,0,.45,0,true);disk(base,1.096,.144,white,0,.901,0,true)
          for(let sign of [-1,1]){
            const g=movable(group(base,sign*.55,.45,.914,'angled optic'),sign*.36,0,.4,.12)
            g.rotation.y=sign*.49
@@ -195,22 +239,22 @@ export function createStudio(canvas){
            for(let j of [-1,1])lamp(g,-sign*.243,j*.132,.137,.124)
          }
        }else if(k6){
-         disk(base,1.012,.839,dark,0,.441,0,true);disk(base,1.04,.194,white,0,.954,0,true);
-         for(let x of [-.59,.59]){disk(base,.194,.08,rim,x,.46,.843);ring(base,.152,.052,white,x,.46,.892);box(base,.39,.09,.06,dark,x,.46,.918)}
+         disk(base,1.012,.839,dark,0,.441,0,true);disk(base,1.04,.135,white,0,.922,0,true);
+         for(let x of [-.59,.59]){disk(base,.194,.08,rim,x,.46,.843);ring(base,.151,.056,white,x,.46,.892);ball(base,.202,.202,.052,domeLens,x,.46,.896);box(base,.39,.09,.06,dark,x,.46,.918)}
          optics(base,0,.47,1,.35,0,false)
        }else if(id==='D8Q'){
          const pod=movable(group(base,.115,1.56,.882,'aux camera pod'),0,.36,.43)
-         disk(pod,.605,.62,white,0,0,0);ring(pod,.511,.051,white,0,0,.32);ball(pod,.158,.158,.1,ink,0,-.201,.323)
+         box(pod,.288,.215,.422,white,0,-.512,-.111,.084);disk(pod,.605,.62,white,0,0,0);ring(pod,.511,.051,white,0,0,.32);ball(pod,.158,.158,.1,ink,0,-.201,.323)
          optics(pod,0,.148,.344,.154,0,false)
        }else{
          const face=movable(group(base,0,.48,1.14,'upper window'),0,0,.49,.24);
          const angled=id==='A9Q';
-         face.rotation.x=angled ? .16:0;
+         face.rotation.x=angled ? .21:0;
          if(id==='K10Q')face.scale.set(.96,1.045,1)
-         if(angled)face.scale.set(.965,.947,1)
+         if(angled)face.scale.set(.94,.914,1)
 if(angled){face.position.z=1.21;moves[moves.length-1][1].z=1.21}
          box(base,1.43,.94,.6,white,0,.48,.81,.164);
-         if(angled){const collar=box(base,1.405,.94,.225,white,0,.487,1.062,.11);collar.rotation.x=.16}
+         if(angled){const collar=box(base,1.405,.94,.225,white,0,.487,1.062,.11);collar.rotation.x=.21}
          if(id==='D20'){disk(face,.323,.15,dark,0,.39,-.03);disk(face,.189,.07,black,0,.423,.051);face.scale.x=.935}
          for(let x of [-.585,.585])for(let y of [-.35,.35])screw(face,x,y,.017,.032)
          box(face,1.332,.862,.206,ink,0,0,-.095,.102);box(face,1.358,.882,.208,gasket,0,0,-.111,.104);
@@ -221,75 +265,71 @@ if(angled){face.position.z=1.21;moves[moves.length-1][1].z=1.21}
        }
      }
      for(let sign of [-1,1]){
-       const fork=movable(group(base,.849*sign,-.634,-.108,'side pivot'),.46*sign,-.18,0,.08)
-       panelFace(fork,.902,1.583,.444,.208,white,sign*.104,-.107,0).rotation.y=-sign*Math.PI/2
-       box(fork,.194,.536,.846,white,0,.285,0,.088)
-       disk(fork,.139,.134,gasket,0,-.424,0).rotation.z=Math.PI/2
+       const fork=movable(group(base,0,-.65,0,'side pivot'),.59*sign,-.06,0,.04)
+       cheek(fork,sign,k6?.971:triple?.926:.948,k6?.692:id==='D31'?.62:a8?.559:.58,k6?1.055:a8?.94:.969)
      }
-     // The gimbal swivels under the curved seat, with a recessed bridge above the pivot.
-     disk(base,.862,.298,k6||id==='D31'?dark:white,0,-.296,-.034,true)
-     const shell=movable(group(head,0,0,0,'gimbal shell'),0,.09,-.19,.23);
-     const edgeAngle=k6 ? .62:.79;
-     const shellShape=geometry('open'+edgeAngle,()=>new T.SphereGeometry(.852,88,44,0,Math.PI*2,edgeAngle,Math.PI-edgeAngle));
+     const seat=lathe(base,'swivel lip',[[.835,-.066],[.914,-.064],[.941,-.039],[.947,.061],[.829,.061],[.835,-.066]],white,0,-.184,0)
+     const shell=movable(group(head,0,0,0,'gimbal shell'),0,0,-1.35,.075);
+     const edgeAngle=k6?.822:.848
+     const shellShape=geometry('open'+edgeAngle,()=>new T.SphereGeometry(.847,96,56,0,Math.PI*2,edgeAngle,Math.PI-edgeAngle));
      part(shell,shellShape,k6||id==='D31'?dark:white,0,0,0).rotation.x=Math.PI/2;
-     const edge=.852*Math.sin(edgeAngle),edgeZ=.852*Math.cos(edgeAngle);
-     ring(shell,edge,.012,k6?dark:white,0,0,edgeZ)
-     disk(shell,edge*.985,.04,black,0,0,edgeZ-.043);
-     ring(shell,edge*.78,.052,dark,0,0,edgeZ-.013)
-     const seal=movable(group(head,0,0,edgeZ+.06,'retainer'),0,0,.32,.19)
-     disk(seal,edge+.014,.136,k6||id==='D31'?dark:white,0,0,0)
-     disk(seal,.49,.14,k6||id==='D31'?dark:white,0,0,.08);
-     ring(seal,.461,.013,k6?dark:white,0,0,.16);
-     for(let a=0;a<4;a++){const x=Math.cos(a*Math.PI*.5)*.525,y=Math.sin(a*Math.PI*.5)*.525;
-       if(!k6)disk(seal,.032,.024,white,x,y,.078)}
-
+     const edge=.847*Math.sin(edgeAngle),edgeZ=.847*Math.cos(edgeAngle);
+     ring(shell,edge,.014,k6?dark:white,0,0,edgeZ)
+     const seal=movable(group(head,0,0,edgeZ+.06,'retainer'),0,0,.652,.203)
+     const trim=k6||id==='D31'?dark:white
+     disk(seal,edge+.012,.125,trim,0,0,0)
+     disk(seal,edge-.02,.141,trim,0,0,.078)
+     ring(seal,edge-.036,.014,trim,0,0,.15)
+     const fascia=movable(group(head,0,0,0,'face insert'),0,0,.785,.193)
      for(let j=-2;j<=2;j++)box(shell,.035,.128,.024,black,j*.092,-.687,.504-j*j*.009,.011).rotation.x=-.91
      if(triple){
-       const lightBar=movable(group(head,0,-.34,.897,'flood light'),0,-.32,.96,.11)
+       const lightBar=movable(group(head,0,-.34,.897,'flood light'),0,-.41,1.092,.116)
        box(lightBar,1.022,.414,.071,dark,0,0,0)
        for(let j=-3;j<=3;j++)for(let k of [-1,0,1]) {
          box(lightBar,.122,.124,.034,glint,j*.136,k*.126,.037,.012)
          box(lightBar,.063,.066,.017,led,j*.136,k*.126,.059,.007)
        }
-       box(head,.891,.383,.184,ink,0,.128,.824,.091)
+       box(fascia,.891,.383,.184,ink,0,.128,.824,.091)
      }
      const radius={A22QQ:.194,K10Q:.586,K6Q:.587,D31:.293,D21:.701,K3:.634,A9Q:.691,A8:.661,A13:.651,D20:.694,D8Q:.164}[id]||.613
-     if(id==='A13'){box(bracket,.85,.72,1.5,white,0,.056,.67,.22)}
-     if(a8){box(bracket,.59,.28,1.32,white,0,.45,.65,.13);for(const x of [-.35,.35])box(head,.057,.38,.016,dark,x,-.48,.7)}
+     if(a8)for(const x of [-.35,.35])box(fascia,.049,.293,.015,dark,x,-.424,.793)
      if(id==='D8Q'){
-       ball(head,.151,.151,.133,ink,0,.254,.873)
-       box(head,.775,.296,.142,dark,0,-.159,.882,.071)
-       ring(head,.544,.035,white,0,0,.855)
+       ball(fascia,.151,.151,.133,ink,0,.254,.873)
+       box(fascia,.775,.296,.142,dark,0,-.159,.882,.071)
+       ring(fascia,.544,.035,white,0,0,.855)
      }
-     if(k6){disk(head,.56,.49,dark,0,0,.618);ring(head,.521,.01,black,0,0,.765);ring(head,.487,.012,rim,0,0,.849)}
+     if(k6){disk(fascia,.56,.164,dark,0,0,.781);ring(fascia,.521,.01,black,0,0,.808);ring(fascia,.487,.012,rim,0,0,.85)}
      if(id==='D31'){
-       box(head,1.31,1.46,.64,dark,0,-.016,.565,.25);box(head,.793,.327,.052,black,0,-.43,.903,.025)
-       const rail=movable(group(head,0,.423,.89,'four lamp rail'),0,.47,.85,.19)
+       box(fascia,1.227,1.393,.218,dark,0,-.016,.776,.25);box(fascia,.793,.327,.052,black,0,-.43,.903,.025)
+       const rail=movable(group(head,0,.423,.89,'four lamp rail'),0,.47,1.018,.12)
        for(let j=0;j<4;j++){box(rail,.149,.18,.064,gasket,(j-1.5)*.178,0,.016,.03);box(rail,.091,.119,.042,led,(j-1.5)*.178,0,.061,.019)}
-       disk(head,.028,.052,blue,.451,-.455,.91)
+       disk(fascia,.028,.052,blue,.451,-.455,.91)
      }
      optics(head,0,triple?.129:id==='D8Q'?-.157:0,triple?.927:k6?.873:id==='D31'?.906:id==='D8Q'?.965:.832,radius,
        {A22QQ:0,A13:9,D21:4,K6Q:4,D31:0,D8Q:0,D20:6}[id]??8)
    }
-   const board=movable(group(head,0,triple?.129:id==='D8Q'?-.157:id==='D20'?.239:indoor?.095:0,indoor ? .48:.3,'sensor board'),0,0,indoor?1.05:.94,.1)
+   const board=movable(group(head,0,triple?.129:id==='D8Q'?-.157:id==='D20'?.239:indoor?.113:0,indoor ? .48:.301,'sensor board'),0,0,.495,.39);board.scale.setScalar(id==='D20'?.612:.734)
    box(board,.85,.84,.06,pcb,0,0,0);
    box(board,.42,.42,.068,black,0,0,.04);
    box(board,.28,.28,.045,blue,0,0,.09);
    for(let i=0;i<8;i++)for(const s of [-1,1])box(board,.04,.074,.012,gold,(i-3.5)*.087,s*.338,.035,.003)
-   const chip=movable(group(head,0,0,.01,'processor'),0,-.18,-2.12,.11);
+   const chip=movable(group(head,0,0,.017,'processor'),0,0,.318,.36);chip.scale.setScalar(.858);
    box(chip,.72,.7,.055,pcb,0,0,0);box(chip,.42,.42,.08,dark,0,0,.06);
    for(let j=0;j<6;j++)box(chip,.03,.14,.018,gold,(j-2.5)*.09,.245,.05)
    if(id!=='D20'){
-    const sd=movable(group(head,.04,-.4,-.13,'memory slot'),1.12,-.68,.1,.1)
-    box(sd,.46,.09,.4,rim,0,0,0);box(sd,.38,.05,.12,black,0,.005,.18)
-    const card=movable(group(sd,0,0,0,'microSD'),0,0,.81,.47)
+    const sd=movable(group(head,0,-.336,-.116,'memory slot'),0,-.841,0,.58)
+    for(let sign of [-1,1]){
+      box(sd,.453,.016,.422,rim,0,.051*sign,0,.003)
+      box(sd,.033,.089,.42,rim,.206*sign,0,0,.003)
+    }
+    const card=movable(group(sd,0,0,0,'microSD'),0,0,.735,.812)
     box(card,.315,.04,.398,dark,0,0,.11);
     for(let j=0;j<6;j++)box(card,.029,.012,.13,gold,(j-2.5)*.044,.024,.085)
    }
    if(solar){
-    const cell=movable(group(base,0,.36,0,'battery module'),.18,.258,-2.052,.13)
+    const cell=movable(group(base,0,.344,0,'battery module'),0,.832,0,.423)
     for(const x of [-.21,0,.21]){disk(cell,.098,.63,pcb,x,0,0,true);disk(cell,.077,.062,gold,x,.314,0,true)}
-    const panel=movable(group(root,0,2.322,-.38,'solar array'),0,1.16,-.52)
+    const panel=movable(group(root,0,2.451,-.32,'solar array'),0,1.74,-.78)
     const size=id==='D20'?[3.37,1.93]:id==='D21'?[2.92,1.63]:id==='D8Q'?[2.49,2.16]:[1.816,2.867]
     panel.rotation.x=id==='D20'?-.79:id==='D8Q'?-.35:-.85
     const [pw,ph]=size
@@ -299,17 +339,29 @@ if(angled){face.position.z=1.21;moves[moves.length-1][1].z=1.21}
     box(panel,.51,.51,.19,white,0,0,-.124,.07)
     for(let side of [-1,1])box(panel,.061,.29,.25,gasket,.125*side,0,-.26)
     disk(panel,.091,.414,rim,0,0,-.32).rotation.set(0,0,Math.PI/2)
-    if(id==='D31'){panel.position.x=-1.98;panel.position.y=1.265;panel.position.z=-.43;panel.rotation.x=-.354;panel.rotation.y=.22;box(root,2.02,.112,.112,white,-1.036,.63,-1.066);moves.find(m=>m[0]===panel)[1].copy(panel.position)}else if(id==='D8Q'){
-      panel.position.set(1.268,1.082,-1.366);panel.rotation.y=.31
-      moves.find(m=>m[0]===panel)[1].copy(panel.position)
-      box(root,1.65,.115,.136,white,.853,.91,-1.43)
-    }else disk(root,.095,1.42,white,0,1.485,-.48,true)
+    const joint=movable(group(root,0,0,0,'panel hinge'),0,1.54,-1.44,.051)
+    if(id==='D31'||id==='D8Q'){
+      const left=id==='D31'
+      panel.position.set(left?-2.156:1.884,left?1.324:1.176,left?-.74:-1.724)
+      panel.rotation.x=left?-.293:-.411;panel.rotation.y=left?.131:.192
+      const m=moves.find(m=>m[0]===panel);m[1].copy(panel.position);m[2].set(left?-.735:.646,.893,-1.739)
+      const side=left?-1:1
+      joint.position.set(0,0,0)
+      moves.find(m=>m[0]===joint)[2].set(side*.43,.24,-1.319)
+      const tip=new T.Vector3(0,0,-.32).applyEuler(panel.rotation).add(panel.position).toArray()
+      const elbow=[side*1.28,.63,-1.753]
+      strut(joint,[side*.397,.63,-1.575],elbow,.074);strut(joint,elbow,tip,.077);ball(joint,.105,.105,.105,white,...elbow)
+    }else{
+      const tip=new T.Vector3(0,0,-.32).applyEuler(panel.rotation).add(panel.position).toArray()
+      strut(joint,[0,.696,-1.565],[0,1.905,-1.565],.096)
+      strut(joint,[0,1.905,-1.565],tip,.092);ball(joint,.124,.124,.124,white,0,1.905,-1.565)
+    }
    }
    if(!solar&&!indoor){
-     const wire=movable(group(root,0,0,-1,'power lead'),-.71,0,-.34)
-     const path=new T.CatmullRomCurve3([[0,.23,0],[-.21,-.06,-.35],[-.24,-.72,-.43],[-.38,-.89,-.43],[-.46,-.76,-.72],[-.46,-.62,-.72]].map(v=>new T.Vector3(...v)));
-     part(wire,geometry('cable',()=>new T.TubeGeometry(path,32,.022,8,false)),white,0,0,0)
-     disk(wire,.055,.19,white,-.46,-.54,-.72,true);disk(wire,.041,.016,black,-.46,-.44,-.72,true)
+     const wire=group(base,0,0,0,'power lead')
+     const path=new T.CatmullRomCurve3([[0,.257,-.93],[.019,.206,-1.014],[.07,.047,-1.066],[.169,.019,-1.076]].map(v=>new T.Vector3(...v)))
+     part(wire,geometry('cable',()=>new T.TubeGeometry(path,32,.024,10,false)),white,0,0,0)
+     disk(wire,.046,.152,white,.216,.018,-1.076,true).rotation.z=Math.PI/2
    }
  }
  function solarShift(id){return id.startsWith('D') ? .22:0}
@@ -318,12 +370,12 @@ if(angled){face.position.z=1.21;moves[moves.length-1][1].z=1.21}
   const {turn,scale,explode,tilt,lift,yaw}=state;
   root.rotation.set(tilt,turn,0);head.rotation.y=yaw;
   // Centre the projected bounds of the side-mounted photovoltaic arrays.
-  root.position.x=(id==='D8Q'?-.53:id==='D31'?.77:0)*Math.cos(turn)*(1-explode)
+  root.position.x=(id==='D8Q'?-.845:id==='D31'?.822:0)*Math.cos(turn)*(1-explode)
   root.position.y=lift-(solarShift(id)*explode)-(id==='K5' ? .46:id==='D31'||id==='D8Q'?.26:id.startsWith('D')?.56:.105)
   for(const [object,start,move,d,label] of moves){
     // Aperture stack lifts first. All poses evaluated from rest, so scrub can reverse at any frame.
-    const end=label.includes('fastener')?.33:label.includes('memory slot')?.78:label.includes('front glass')?.69:label.includes('barrel')?.8:label.includes('lens seal')?.89:1
-    const delay=label.includes('sensor board')?.29:label.includes('memory slot')?.23:d
+    const end=label.includes('fastener')?.33:label.includes('gimbal shell')?.535:label.includes('wall plate')?.45:label.includes('side pivot')?.42:label.includes('memory slot')?.86:label.includes('front glass')?.69:label.includes('barrel')?.8:label.includes('lens seal')?.89:1
+    const delay=d
     const t=T.MathUtils.clamp((explode-delay)/(end-delay),0,1)
     const f=t*t*(3-2*t)
     object.position.copy(start).addScaledVector(move,f);if(label.includes('fastener'))object.rotation.z=f*Math.PI*3
@@ -333,11 +385,11 @@ if(angled){face.position.z=1.21;moves[moves.length-1][1].z=1.21}
   if(renderer.getPixelRatio()!==ratio||canvas.width!==Math.floor(w*Math.min(ratio,devicePixelRatio))||canvas.height!==Math.floor(h*Math.min(ratio,devicePixelRatio))){
     renderer.setPixelRatio(ratio);renderer.setSize(w,h,false)
   }
-  const v=(innerWidth>760?1.23:1)*(id==="A8"||id==="A13"||id==="K3"?1.095:id==="A9Q"?1.05:1)*(1+explode*(id==="K5" ? .87:id==='D31'||id==='D8Q'?.245:.15))*(id==='K5'?3.55:id.startsWith('D')?5.82:5.01)/scale*Math.max(1,h/w*.89)
+  const v=(innerWidth>760?1.23:1)*(id==="A8"||id==="A13"||id==="K3"?1.095:id==="A9Q"?1.05:1)*(1+explode*(id==="K5" ? .87:id==='D31'||id==='D8Q'?.245:.15))*(id==='K5'?3.55:id.startsWith('D')?6.06:5.16)/scale*Math.max(1,h/w*.89)
   camera.top=v/2;camera.bottom=-v/2;camera.right=v*w/h/2;camera.left=-camera.right;
   camera.updateProjectionMatrix();renderer.render(scene,camera,hq)
  }
- return {draw,modelRoot:()=>root,dispose(){cache.forEach(g=>g.dispose());[white,rim,dark,black,pcb,gold,blue,led,glint,ink,gasket,glassMat,cellMat].forEach(m=>m.dispose());renderer?.dispose()}}
+ return {draw,modelRoot:()=>root,dispose(){cache.forEach(g=>g.dispose());[white,rim,dark,black,pcb,gold,blue,led,glint,ink,gasket,glassMat,cellMat,domeLens,clearLens].forEach(m=>m.dispose());renderer?.dispose()}}
 }
 
 
