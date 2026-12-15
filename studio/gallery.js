@@ -20,7 +20,7 @@ export async function readParts(i,src){
   g.setIndex(new T.BufferAttribute(read(Uint16Array,len),1))
   g.setAttribute('position',new T.BufferAttribute(pos,3))
   g.setAttribute('normal',new T.BufferAttribute(Float32Array.from(read(Int8Array,count*3),v=>v/127),3))
-  meshes.push(g)
+  g.normalizeNormals();meshes.push(g)
  }
  return meshes
 }
@@ -59,16 +59,17 @@ function travel(i,k){
   }
   return [0,k===41?-2:-4,k===24?10:k<=37?5:k===40?1:0,.18]
  }
- if([21,22,25,26,43].includes(k))return [0,7,-58,.11]
- if([33,36,37,38].includes(k))return [0,-32,k===33?1:k===36?-52:k===37?-27:5,.22]
- if([39,40,24].includes(k))return [0,-32,0,.23]
- if(k===31||k===32||k===27)return [0,31,k===32?-16:0,.18]
- if(k===30||k===41)return [0,31,17,.19]
- const lower=[2,4,6,8,10,12,14,16,17,28,34,35].includes(k)
- const stack=lower?[2,6,8,10,12,16,14,4,28]:[1,5,7,9,11,15,13,3,20,18]
- const j=stack.indexOf(k)
- const dz=j<0?41:53+j*6.4
- return [0,(lower?-32:31)-(lower?.026:.21)*dz,dz,.08]
+ // Keep the nested optics seated. Withdraw exterior windows before the rear shells.
+ const lower=[2,4,6,8,10,12,14,16,17,24,28,33,34,35,36,37,38,39,40].includes(k)
+ if(lower){
+   if(k===36)return [0,-38,-45,.16]
+   if(k===34)return [0,-38,27,.16]
+   return [0,-38,0,.16]
+ }
+ if(k===21||k===22)return [0,31,-56,.16]
+ if([25,26,43,32].includes(k))return [0,31,-22,.16]
+ if(k===0)return [0,31,27,.16]
+ return [0,31,0,.16]
 }
 export function build(i,meshes){
  const root=new T.Group(),moves=[]
@@ -79,7 +80,7 @@ export function build(i,meshes){
   const g=new T.Group();g.name='module-'+k;root.add(g);moves.push([g,m]);return g
  }
  function glass(x,y,z,r,k,tilt=0){
-  const group=mount(k),socket=new T.Group();socket.position.set(x,y,z);socket.rotation.x=tilt;group.add(socket)
+  const group=mount(k,i?[0,k===18?31:-38,60,.16]:travel(i,k)),socket=new T.Group();socket.position.set(x,y,z);socket.rotation.x=tilt;group.add(socket)
   for(let [rad,d,h,mat] of [[1,.16,0,'graphite'],[.86,.17,.07,'ink'],[.76,.15,.14,'rubber']]){
    add(socket,new T.CylinderGeometry(rad*r,rad*r,d*r,56),mat,0,0,h*r).rotation.x=Math.PI/2
   }
