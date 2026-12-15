@@ -4,7 +4,7 @@ import {software} from './software.js'
 
 
 const dataCache=[]
-async function readParts(i,src){
+export async function readParts(i,src){
  if(!window['anbStudy'+i])await new Promise((resolve,reject)=>{
   const script=document.createElement('script');script.src=src;script.onload=resolve;script.onerror=reject;document.head.append(script)
  })
@@ -70,7 +70,7 @@ function travel(i,k){
  const dz=j<0?41:53+j*6.4
  return [0,(lower?-32:31)-(lower?.026:.21)*dz,dz,.08]
 }
-function build(i,meshes){
+export function build(i,meshes){
  const root=new T.Group(),moves=[]
  function add(parent,geo,name,x,y,z){
   const o=new T.Mesh(geo,finish(name));o.position.set(x,y,z);parent.add(o);return o
@@ -182,7 +182,10 @@ function init(scope){
  translate();addEventListener('anbiux-language',translate);addEventListener('resize',refresh)
  el.cleanup12=()=>{revision++;observer.disconnect();removeEventListener("scroll",scrollPose);removeEventListener("resize",scrollPose);clearTimeout(timer);cancelAnimationFrame(frame);removeEventListener('anbiux-language',translate);removeEventListener('resize',refresh);ren.dispose()}
 }
+if(typeof document!=="undefined"){
 init(document)
 document.addEventListener('shopify:section:load',e=>init(e.target))
 document.addEventListener('shopify:section:unload',e=>e.target.querySelector('#studio12')?.cleanup12?.())
 
+
+}

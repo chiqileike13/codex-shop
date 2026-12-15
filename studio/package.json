@@ -4,7 +4,8 @@
   "type": "module",
   "scripts": {
     "build": "esbuild story.js --bundle --minify --legal-comments=inline --target=es2020 --outfile=../theme/assets/cinema.js",
-    "audit": "node check-story.mjs && node export.mjs && node check-glb.mjs"
+    "audit": "node check-story.mjs && node export.mjs && node check-glb.mjs",
+    "export-gallery": "node export-gallery.mjs"
   },
   "dependencies": {
     "three": "0.187.0",
