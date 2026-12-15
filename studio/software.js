@@ -33,17 +33,17 @@ function environment(name){
     // White injection-moulded ABS. Wide diffuse key and soft dielectric lobe.
     const wrap=.54*z-.62*x+.58*y
     const diffuse=Math.sqrt(Math.max(0,(wrap+.61)/1.61))
-    const body=135+diffuse*91+y*20+16*b+11*edge
-    const sheen=14*key+soft*8+gaussian(x-.86+y*.09,.16)*gaussian(y,.85)*19+lip*7
-    const L=name==='silicone'?87+diffuse*66+6*y:body+sheen
-    R=L-6+diffuse*7;G=L-2+diffuse*2;B=L+6-6*diffuse
+    const body=186+diffuse*58+y*9+7*b-6*edge
+    const sheen=6*key+soft*4+gaussian(x-.86+y*.09,.21)*gaussian(y,.85)*11+lip*3
+    const L=name==='silicone'?132+diffuse*51+6*y:Math.min(252,body+sheen)
+    R=L-1+diffuse;G=L;B=L+2-2*diffuse
   }else if(name==='alloy'||name==='reflector'){
     const v=x*.78+y*.69
     const L=26+panel*84+rimBox*148+lip*109+diff*49+gloss*1.21+gaussian(v+.52,.088)*113+gaussian(v-.43,.15)*105+gaussian(y+.67,.048)*105+gaussian(v+.74,.02)*75
     R=L*.95;G=L;B=L*1.07+9
   }else if(name==='graphite'||name==='rubber'||name==='ink'){
     const f=name==='graphite'?1:name==='ink'?.23:.44
-    const L=(6+diff*12+panel*11+rimBox*30+lip*19+gloss*.32+glint*5+edge*27)*f
+    const L=(20+diff*23+panel*11+rimBox*30+lip*19+gloss*.32+glint*5+edge*27)*f
     R=L;G=L+2;B=L+6+strip*11
   }else if(name==='optical'){
     const radius=Math.sqrt(x*x+y*y)
@@ -115,13 +115,22 @@ export function software(canvas){
          const ax=t*v[A+3]+u*v[B+3]+w*v[C+3],ay=t*v[A+4]+u*v[B+4]+w*v[C+4]
          nx[p]=ax*127;ny[p]=ay*127
          let value=tex[((127.5+ay*127.4)|0)*256+((127.5+ax*127.4)|0)]
+         if(material==='diffuser'||material==='opal'){
+           // The cap transmits the recessed emitter; add the grazing reflection of the convex face.
+           const U=t*xyz[A/2]+u*xyz[B/2]+w*xyz[C/2],V=t*xyz[A/2+1]+u*xyz[B/2+1]+w*xyz[C/2+1]
+           const rad=Math.sqrt(U*U+V*V),base=pixels[p],opal=material==='opal'
+           const spec=gaussian(ax+.205,.163)*gaussian(ay-.246,.113)*121+gaussian(rad-.82,.089)*47
+           const transmit=.64-.29*rad
+           const fog=(1-transmit)*(180+50*ay)+spec
+           value=0xff000000|clamp((base&255)*transmit+fog+9)|(clamp((base>>8&255)*transmit+fog+6)<<8)|(clamp((base>>16&255)*transmit+fog+(opal?9:-11))<<16)
+         }
          if(shell||windowGlass){
            // Vary the studio reflection across planar faces and the cylindrical body.
            const h=(l-W*.5)/unit,k=(H*.5-j)/unit
            const d=ax+.21*ay+.16*h+.09*k-.09*z
            const streak=Math.max(0,1-Math.abs(d+.16)*8)
            const falloff=Math.max(-1,Math.min(1,k*.48+h*.2))
-           const shine=windowGlass?26*streak*streak+falloff*8:falloff*9
+           const shine=windowGlass?26*streak*streak+falloff*8:falloff*3
            value=0xff000000|clamp((value&255)+shine)|(clamp((value>>8&255)+shine)<<8)|(clamp((value>>16&255)+shine*1.06)<<16)
          }
          if(cell||lens||mark){
@@ -174,7 +183,7 @@ export function software(canvas){
      const rise=dz*c+tap[1]*a+tap[2]*b
      if(rise>.006)ao+=Math.min(1,(rise-.006)*tap[3])*(1-Math.abs(dz)*1.1)
     }
-    const light=1-Math.min(.56,ao*(finished?.029:.14)),k=p*4
+    const light=1-Math.min(.385,ao*(finished?.021:.117)),k=p*4
     const grain=finished?(((Math.imul(p^(p>>>11),19239653)>>>22)&7)-3.5)*.36:0
     out[k]=out[k]*light+grain;out[k+1]=out[k+1]*light+grain;out[k+2]=out[k+2]*(light*.94+.06)+grain
    }

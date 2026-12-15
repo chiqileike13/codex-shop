@@ -488,3 +488,32 @@ header .locale:focus-within{outline:2px solid var(--accent)}
 .screen[data-phase="4"] :is(.spin-reset,.model-select){background:color-mix(in srgb,var(--midnight) 86%,transparent)}
 .screen[data-phase="4"] .visual canvas{filter:drop-shadow(8px 20px 18px #0005)}
 @media(max-width:760px){.aura{background-image:linear-gradient(0deg,var(--midnight) 37%,transparent 77%),linear-gradient(0deg,#0002,#0005),url(home-dusk.webp)}}
+
+/* White product studio. Keep market and palette controls functional. */
+:root{--paper:#fff;--caption:#515e68}
+.motion,.motion .screen,#models,.model,.model:hover,.model .look,.detail .product-portrait,.option,.optic .opt-pin,.optic,.spaces,#compare,#footage,#help{background:#fff;color:#15191c}
+.motion .screen:before,.motion .screen:after,.motion .aura,.look:before,.optic .opt-pin:before,.optic .opt-pin:after{display:none}
+.model .look img,.model:hover .look img,.motion .screen .visual canvas,.screen[data-phase="4"] .visual canvas{filter:none}
+.model .look img{inset:2%;width:96%;height:96%}
+.model:hover{box-shadow:none;border-color:#b6c3cc}
+.motion .screen :is(.note,.phrase,.topline,.topline a,.motion-steps button),.optic .opt-pin :is(.opt-top,.opt-top a,.opt-steps button,p,small),#models .model-info small{background:none;color:var(--caption);text-shadow:none}
+.motion .screen :is(h1,.actions a:last-child),.opt-pin h2,.opt-pin h3,.detail .product-portrait{color:#101418}
+.screen .badge,.screen .motion-steps button[aria-current=true],.optic .opt-pin .opt-steps button[aria-current=true],.optic .opt-pin .opt-label,#footage a,#help a:not(.btn),.match a,.option strong,.space-title a,.spaces .chapter,#compare .chapter,#footage .chapter{color:var(--text-ink)}
+.screen .badge:before,.screen .motion-steps i,.optic .opt-pin .opt-track i,.optic .opt-pin .opt-top span:before{background:var(--text-ink)}
+.screen .scrub-model::-webkit-slider-thumb{background:var(--text-ink);box-shadow:none}
+.screen .scrub-model::-moz-range-thumb{background:var(--text-ink)}
+.motion .screen .motion-steps,.opt-pin .opt-track,.option,#footage,#compare,#compare :is(td,th,tr),.spaces,#help{border-color:#dce1e5}
+.screen .actions .primary,#help .btn{background:var(--text-ink);color:white;border-color:var(--text-ink)}
+.motion .screen .actions .breakdown,.motion .screen .manual-view :is(.spin-reset,.model-select),.screen .model-select option,#models .look span{background:white;color:#16252e;border:1px solid #cad1d6}
+.screen .actions .breakdown:hover,.screen .manual-view .spin-reset:hover{border-color:#131e26}
+:is(#compare,#help,#footage,.spaces) :is(h2,h3,p,table,th,td,small,.places button,.match,.option){color:#222d36}
+.spaces .places button{border-color:#cad1d6}
+.spaces .places button[aria-pressed=true]{background:var(--text-ink);color:white}
+body:has(.motion) header,body:has(#item .detail) header,body header{background:white;color:#101820;border-color:#e3e7ea;backdrop-filter:none}
+header .brand svg circle:first-child{stroke:var(--text-ink)}
+header #paletteToggle,body header .locale{color:#13202b;border-color:#ccd4da;background:white}
+header #langCode{color:var(--text-ink)}
+#paletteMenu{color:white}
+body:has(.motion),body:has(.motion) footer,body:has(.detail),footer{background:#fff;color:#121820}
+@media(max-width:760px){.motion .screen .visual{inset:14% 0 48%}}
+
