@@ -138,6 +138,7 @@ export function createStudio(canvas){
     disk(face,.079,.044,ink,0,-.76,.075)
   }
   if(main&&model==='A13')for(let i of [-1,1])disk(face,.044,.046,ink,i*.18,-.68,.072)
+  if(main&&model==='D20'){cover.position.z=.081;moves.find(x=>x[0]===cover)[1].z=.081;barrel.position.z=.163;moves.find(x=>x[0]===barrel)[1].z=.163}
   if(main&&model==='D20')for(let item of [glass,cover,barrel]){item.position.y=.345;moves.find(m=>m[0]===item)[1].y=.345;item.scale.setScalar(.56)}
 
  }
@@ -173,10 +174,28 @@ export function createStudio(canvas){
  function build(id){
    if(root)scene.remove(root);root=group(scene);moves=[];model=id
    const solar=id.startsWith('D'),indoor=id==='K5',k6=id==='K6Q',a8=id==='A8'||id==='A13',triple=id==='A22QQ',single=['A13','A8','K3','D31','D21'].includes(id),dual=!single&&!indoor
-   const base=movable(group(root,0,0,0,'housing'),0,indoor?.64:.78,0,.23);
-   head=movable(group(root,0,k6?-1.095:id==='D31'?-.98:triple?-1.015:-1.045,0,'tilting head'),0,-.24,0);
+   const base=movable(group(root,0,0,0,'housing'),0,indoor?0:.78,indoor?-1.054:0,.23);
+   head=movable(group(root,0,k6?-1.095:id==='D31'?-1.075:triple?-1.015:-1.045,0,'tilting head'),0,-.24,0);
    if(indoor){
-     disk(base,.97,1.11,white,0,.403,0,true);ball(base,.97,.91,.97,white,0,.905,0)
+     // Rear housing with a rounded aperture for the indoor cartridge.
+     const rear=geometry('indoor-window',()=>{
+       const coords=[],indices=[],n=96
+       for(let i=0;i<=128;i++){
+        const y=-.146+1.959*i/128
+        const r=.966*Math.sqrt(1-Math.pow(Math.max(0,y-.906)/.908,2))
+        const dy=Math.max(0,Math.abs(y-.77)-.171)
+        const gap=Math.asin(Math.min(.98,Math.sqrt(Math.max(0,.612**2-dy*dy))/r))
+        for(let j=0;j<=n;j++){
+         const phi=gap+(Math.PI*2-2*gap)*j/n
+         coords.push(r*Math.sin(phi),y,r*Math.cos(phi))
+         const k=i*(n+1)+j
+         if(i*j)indices.push(k-n-2,k-n-1,k-1,k-1,k-n-1,k)
+        }
+       }
+       const g=new T.BufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute(coords,3));g.setIndex(indices);g.computeVertexNormals();return g
+     })
+     part(base,rear,white,0,0,0)
+     disk(base,.054,.006,white,0,1.812,0,true)
      const foot=movable(group(root,0,-.60,0,'call button pedestal'),0,-.78,0,.12)
      lathe(foot,'flared foot',[[0,-.414],[.925,-.414],[.966,-.404],[.989,-.378],[.992,-.335],[.957,.36],[.95,.398],[.932,.411],[0,.411]],white).name='GEO-call-label'
      disk(foot,.962,.068,dark,0,.425,0,true);disk(foot,.948,.045,gasket,0,-.415,0,true)
@@ -185,10 +204,10 @@ export function createStudio(canvas){
      const phone=new T.QuadraticBezierCurve3(new T.Vector3(-.04,-.117,1.01),new T.Vector3(-.03,-.186,1.01),new T.Vector3(.038,-.208,1.01))
      part(foot,geometry('handset',()=>new T.TubeGeometry(phone,14,.011,8,false)),gasket,0,0,0)
      for(let t of [0,1])ball(foot,.019,.017,.009,gasket,...phone.getPoint(t).toArray())
-     head.position.y=.802;const tiltSeat=moves.find(m=>m[0]===head);tiltSeat[1].y=.802;tiltSeat[2].set(0,-.42,1.14)
-     panelFace(head,1.274,1.559,.618,.37,white,0,-.032,1.008)
-     panelFace(head,1.173,1.456,.579,.082,dark,0,-.032,1.028)
-     disk(head,.558,.053,ink,0,.113,1.046)
+     head.position.y=.802;const tiltSeat=moves.find(m=>m[0]===head);tiltSeat[1].y=.802;tiltSeat[2].set(0,0,.14);const mask=movable(group(head,0,0,0,'indoor face'),0,0,.957,.13)
+     panelFace(mask,1.274,1.559,.618,.37,white,0,-.032,1.008)
+     panelFace(mask,1.173,1.456,.579,.082,dark,0,-.032,1.028)
+     disk(mask,.558,.053,ink,0,.113,1.046)
      optics(head,0,.113,1.095,.538,2)
    }else{
      const reach=a8?(id==='A13'?2.28:2.52):id==='A9Q'?1.84:id==='K10Q'?1.72:1.57
@@ -308,7 +327,7 @@ if(angled){face.position.z=1.21;moves[moves.length-1][1].z=1.21}
      optics(head,0,triple?.129:id==='D8Q'?-.157:0,triple?.927:k6?.873:id==='D31'?.906:id==='D8Q'?.965:.832,radius,
        {A22QQ:0,A13:9,D21:4,K6Q:4,D31:0,D8Q:0,D20:6}[id]??8)
    }
-   const board=movable(group(head,0,triple?.129:id==='D8Q'?-.157:id==='D20'?.239:indoor?.113:0,indoor ? .48:.301,'sensor board'),0,0,.495,.39);board.scale.setScalar(id==='D20'?.612:.734)
+   const board=movable(group(head,0,triple?.129:id==='D8Q'?-.157:id==='D20'?.239:indoor?.113:0,indoor ? .419:.301,'sensor board'),0,0,.495,.39);board.scale.setScalar(id==='D20'?.612:.734)
    box(board,.85,.84,.06,pcb,0,0,0);
    box(board,.42,.42,.068,black,0,0,.04);
    box(board,.28,.28,.045,blue,0,0,.09);
@@ -344,13 +363,13 @@ if(angled){face.position.z=1.21;moves[moves.length-1][1].z=1.21}
       const left=id==='D31'
       panel.position.set(left?-2.156:1.884,left?1.324:1.176,left?-.74:-1.724)
       panel.rotation.x=left?-.293:-.411;panel.rotation.y=left?.131:.192
-      const m=moves.find(m=>m[0]===panel);m[1].copy(panel.position);m[2].set(left?-.735:.646,.893,-1.739)
+      const m=moves.find(m=>m[0]===panel);m[1].copy(panel.position);m[2].set(0,0,0)
       const side=left?-1:1
       joint.position.set(0,0,0)
-      moves.find(m=>m[0]===joint)[2].set(side*.43,.24,-1.319)
+      moves.find(m=>m[0]===joint)[2].set(0,0,0)
       const tip=new T.Vector3(0,0,-.32).applyEuler(panel.rotation).add(panel.position).toArray()
-      const elbow=[side*1.28,.63,-1.753]
-      strut(joint,[side*.397,.63,-1.575],elbow,.074);strut(joint,elbow,tip,.077);ball(joint,.105,.105,.105,white,...elbow)
+      const elbow=[side*1.28,.51,-1.759]
+      const mount=moves.find(m=>m[4]==='GEO-wall plate')[0];mount.add(panel,joint);for(const item of [joint,panel])moves.find(m=>m[0]===item)[1].sub(mount.position);strut(joint,[side*.397,.51,-1.575],elbow,.074);strut(joint,elbow,tip,.077);ball(joint,.105,.105,.105,white,...elbow)
     }else{
       const tip=new T.Vector3(0,0,-.32).applyEuler(panel.rotation).add(panel.position).toArray()
       strut(joint,[0,.696,-1.565],[0,1.905,-1.565],.096)
@@ -368,7 +387,7 @@ if(angled){face.position.z=1.21;moves[moves.length-1][1].z=1.21}
  function draw(state,id,hq=false){
   if(id!==model)build(id)
   const {turn,scale,explode,tilt,lift,yaw}=state;
-  root.rotation.set(tilt,turn,0);head.rotation.y=yaw;
+  root.rotation.set(tilt,turn,0);head.rotation.y=id==='K5'?0:yaw;
   // Centre the projected bounds of the side-mounted photovoltaic arrays.
   root.position.x=(id==='D8Q'?-.845:id==='D31'?.822:0)*Math.cos(turn)*(1-explode)
   root.position.y=lift-(solarShift(id)*explode)-(id==='K5' ? .46:id==='D31'||id==='D8Q'?.26:id.startsWith('D')?.56:.105)
