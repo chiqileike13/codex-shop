@@ -300,7 +300,7 @@ if(angled){face.position.z=1.21;moves[moves.length-1][1].z=1.21}
        const fork=movable(group(base,0,-.65,0,'side pivot'),.59*sign,-.06,0,.04)
        cheek(fork,sign,k6?.971:triple?.954:.956,k6?.63:id==='D31'?.562:a8?.54:.561,k6?1.055:a8?.94:.969)
      }
-     const seat=lathe(base,'swivel lip',[[.795,-.085],[.89,-.084],[.926,-.061],[.947,.061],[.801,.061],[.795,-.085]],white,0,-.184,0)
+     const seat=lathe(base,'swivel lip',[[.835,-.066],[.914,-.064],[.941,-.039],[.947,.061],[.829,.061],[.835,-.066]],white,0,-.184,0)
      const shell=movable(group(head,0,0,0,'gimbal shell'),0,0,-1.35,.075);
      const edgeAngle=k6?.822:.848
      const shellShape=geometry('open'+edgeAngle,()=>new T.SphereGeometry(.847,96,56,0,Math.PI*2,edgeAngle,Math.PI-edgeAngle));
